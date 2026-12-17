@@ -1,0 +1,26 @@
+{
+  "id": "base64-codec",
+  "name": "Base64 / URL 编解码",
+  "version": "1.0.0",
+  "description": "支持 UTF-8 安全的 Base64 与 URL 编码/解码",
+  "author": "taolito",
+  "entry": "index.html",
+  "styles": "styles.css",
+  "permissions": [
+    "clipboard.read",
+    "clipboard.write"
+  ],
+  "features": [
+    {
+      "code": "codec",
+      "explain": "Base64 / URL 编解码",
+      "cmds": [
+        "b64",
+        "base64",
+        "url",
+        "编码",
+        "解码"
+      ]
+    }
+  ]
+}

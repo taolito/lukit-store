@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>时间戳转换工具</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="row">
+        <button id="btn-now" class="btn primary">当前时间</button>
+        <button id="btn-paste" class="btn">从剪贴板读取</button>
+      </div>
+      <input id="ts-input" class="input" placeholder="输入 Unix 时间戳（秒或毫秒）或日期字符串，如 2026-12-17 00:00:00" />
+      <div class="card">
+        <span>秒级时间戳：<strong id="out-sec">-</strong></span>
+        <button class="btn" data-copy="out-sec">复制</button>
+      </div>
+      <div class="card">
+        <span>毫秒时间戳：<strong id="out-ms">-</strong></span>
+        <button class="btn" data-copy="out-ms">复制</button>
+      </div>
+      <div class="card">
+        <span>本地时间：<strong id="out-local">-</strong></span>
+        <button class="btn" data-copy="out-local">复制</button>
+      </div>
+      <div class="card">
+        <span>ISO 8601 (UTC)：<strong id="out-iso">-</strong></span>
+        <button class="btn" data-copy="out-iso">复制</button>
+      </div>
+      <div id="status" class="status">就绪 · 输入任意时间戳或日期自动转换</div>
+    </div>
+    <script src="main.js"></script>
+  </body>
+</html>
