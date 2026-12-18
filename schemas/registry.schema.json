@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/taolito/lukit-store/main/schemas/registry.schema.json",
+  "title": "Lukit Plugin Store Registry",
+  "description": "人工维护的 Lukit 插件注册表，每个条目指向一个独立的 GitHub 插件仓库。",
+  "type": "object",
+  "required": ["name", "plugins"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "商店源显示名称"
+    },
+    "plugins": {
+      "type": "array",
+      "description": "已注册的插件列表",
+      "items": {
+        "type": "object",
+        "required": ["id", "repo"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,63}$",
+            "description": "插件唯一 ID，必须与插件包内 manifest.json 的 id 完全一致"
+          },
+          "repo": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$",
+            "description": "插件所在的 GitHub 仓库（owner/repo）"
+          },
+          "category": {
+            "type": "string",
+            "enum": ["dev", "productivity", "design"],
+            "description": "插件分类：dev（开发效率）、productivity（效率工具）、design（视觉设计）"
+          },
+          "assetPattern": {
+            "type": "string",
+            "default": "*.zip",
+            "description": "GitHub Release 中用于匹配插件包的通配符，默认 *.zip"
+          },
+          "includePrerelease": {
+            "type": "boolean",
+            "default": false,
+            "description": "是否允许同步 prerelease 预发布版本，默认 false"
+          },
+          "detailDescription": {
+            "type": "string",
+            "description": "可选：补充或覆盖商店详情页展示的详细介绍"
+          },
+          "homepage": {
+            "type": "string",
+            "format": "uri",
+            "description": "可选：插件主页或文档链接，默认回退至 GitHub 仓库地址"
+          },
+          "author": {
+            "type": "string",
+            "description": "可选：覆盖 manifest.json 中的作者显示名"
+          }
+        }
+      }
+    }
+  }
+}

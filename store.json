@@ -1,31 +1,8 @@
 {
   "name": "Lukit 官方社区源",
-  "plugins": [
-    {
-      "id": "base64-codec",
-      "name": "Base64 / URL 编解码",
-      "version": "1.0.0",
-      "description": "支持 UTF-8 安全的 Base64 与 URL 编码/解码",
-      "author": "taolito",
-      "downloadUrl": "https://github.com/taolito/lukit-store/releases/download/store-latest/base64-codec-1.0.0.zip",
-      "sha256": "64a392a9a0e3e322edcd8ca1151cc0426e22957ce5507a0cec458fc9ba127c0d",
-      "permissions": [
-        "clipboard.read",
-        "clipboard.write"
-      ]
-    },
-    {
-      "id": "timestamp-tool",
-      "name": "时间戳转换工具",
-      "version": "1.0.0",
-      "description": "Unix 秒/毫秒时间戳与本地日期时间互转",
-      "author": "taolito",
-      "downloadUrl": "https://github.com/taolito/lukit-store/releases/download/store-latest/timestamp-tool-1.0.0.zip",
-      "sha256": "a54e24a3aa2f4aa600465351ba2ad1eff6841763a6ded91b23af87f38af759df",
-      "permissions": [
-        "clipboard.read",
-        "clipboard.write"
-      ]
-    }
-  ]
+  "schemaVersion": 2,
+  "updatedAt": null,
+  "pluginCount": 0,
+  "totalDownloads": 0,
+  "plugins": []
 }

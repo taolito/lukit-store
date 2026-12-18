@@ -1,0 +1,33 @@
+name: Validate Plugin Submission PR
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "registry.json"
+      - "schemas/**"
+      - "scripts/sync-store.py"
+      - "tests/**"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Strictly validate registry and remote plugin packages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/sync-store.py --validate-only --strict
