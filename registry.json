@@ -1,5 +1,11 @@
 {
   "$schema": "./schemas/registry.schema.json",
   "name": "Lukit 官方社区源",
-  "plugins": []
+  "plugins": [
+    {
+      "id": "clipboard",
+      "repo": "taolito/lukit-plugin-clipboard",
+      "category": "productivity"
+    }
+  ]
 }
