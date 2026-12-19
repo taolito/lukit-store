@@ -10,6 +10,8 @@
 lukit-store/
 ├── registry.json                     # 人工维护的插件注册表（提交 PR 时唯一需要修改的文件）
 ├── store.json                        # GitHub Actions 自动生成的聚合清单（供 Lukit 拉取）
+├── assets/
+│   └── icons/                        # 仅当源仓库图标路径 404 时由 Actions 自动提取的兜底图标
 ├── schemas/
 │   └── registry.schema.json          # registry.json 的 JSON Schema 校验定义
 ├── scripts/
@@ -27,12 +29,12 @@ lukit-store/
 
 1. **元数据聚合与最新正式版追踪**：`scripts/sync-store.py` 遍历 `registry.json` 中的每个插件仓库，通过 GitHub Releases API 拉取其全部已发布 Release（跳过 Draft；默认跳过 Pre-release），定位最新版本的 `.zip` 资产作为 `downloadUrl`。
 2. **全历史版本总下载量统计**：汇总该插件仓库**所有已发布 Release** 中匹配 `.zip` 资产的 `download_count`，写入 `downloads`（与 Lukit 客户端下载量展示直接对接），同时记录最新版的 `latestReleaseDownloads` 以及整个商店的 `totalDownloads`。
-3. **自定义图标、预览图与亮点自动提取**：
-   - **自定义图标（`iconUrl`）**：优先读取 `registry.json` 的 `iconUrl`，其次读取 `.zip` 内 `manifest.json` 的 `iconUrl` / `icon`。若为包内相对路径且体积 ≤ 64 KB（支持 `.svg`/`.png`/`.webp`/`.jpg`/`.gif`/`.ico`），自动编码为 `data:image/...;base64,...` 内联至 `store.json`（无需依赖仓库根目录结构）；超限或位于仓库目录时自动转为 `raw.githubusercontent.com/{repo}/{tag}/...`。
+3. **自定义图标、预览图与亮点自动提取（纯 URL 路径，不写 Base64）**：
+   - **自定义图标（`iconUrl`）**：优先读取 `registry.json` 的 `iconUrl`，其次读取 `.zip` 内 `manifest.json` 的 `iconUrl` / `icon`。对于相对路径，同步脚本先用 HTTP `HEAD` 探测源仓库 `raw.githubusercontent.com/{repo}/{tag}/{icon}` 是否可达——**可达则直接使用源仓库 URL**；若源仓库 404（例如构建产物目录与源码目录不一致），自动从 `.zip` 提取图标落盘至 `assets/icons/<id><ext>`，并在 `store.json` 中指向本仓库 raw URL，既保持 `store.json` 极小又杜绝破图。
    - **功能预览图（`screenshots`）**：优先读取 `registry.json` 的 `screenshots`，其次读取 `manifest.json` 的 `screenshots` / `previews`（最多 10 张）。支持 `https://` 直链或仓库相对路径（自动按当前 Release Tag 转为 `raw.githubusercontent.com` 稳定链接），供 Lukit 详情页横向画廊与灯箱放大展示。
    - **核心亮点与富文本介绍（`highlights`、`detailDescription`）**：优先使用 `registry.json` 覆盖值，其次提取 `manifest.json` 同名字段，`detailDescription` 完整保留多行 Markdown（标题、列表、加粗、行内代码）。
 4. **增量缓存防下载量虚增**：定时任务每 6 小时运行时，若某插件最新 Release 资产的 `assetId`、`assetUpdatedAt` 与 `downloadUrl` 与上次 `store.json` 一致，则**直接复用已校验的 `sha256` 与 `manifest.json` 元数据，不再重复下载 `.zip`**，仅刷新下载量、Stars 以及 `registry.json` 覆盖字段。
-5. **与 Lukit 客户端一致的安全校验**：发现新版本时下载 `.zip` 计算真实 `SHA-256`，执行 Zip Slip 路径穿越防护、单文件 ≤ 20 MB、解压总计 ≤ 50 MB、条目 ≤ 500 校验，以及 `manifest.json` 根目录/单层目录解析与 `manifest.id` 一致性校验；所有媒体链接均拒绝 `http://`、`javascript:`、`file:` 与路径穿越。
+5. **与 Lukit 客户端一致的安全校验**：发现新版本时下载 `.zip` 计算真实 `SHA-256`，执行 Zip Slip 路径穿越防护、单文件 ≤ 20 MB、解压总计 ≤ 50 MB、条目 ≤ 500 校验，以及 `manifest.json` 根目录/单层目录解析与 `manifest.id` 一致性校验；所有媒体链接均拒绝 `http://`、`data:`、`javascript:`、`file:` 与路径穿越。
 6. **零噪声提交**：若本次同步未产生插件元数据或下载量变化，不改动 `updatedAt`，也不生成多余 commit。
 
 ## 如何提交你的插件
@@ -68,20 +70,9 @@ Fork 本仓库，在 `registry.json` 的 `plugins` 数组中添加一条记录�
 
 ```json
 {
-  "id": "clipboard-pro",
+  "id": "clipboard",
   "repo": "taolito/lukit-plugin-clipboard",
-  "category": "productivity",
-  "assetPattern": "*.zip",
-  "iconUrl": "assets/icon.png",
-  "screenshots": [
-    "docs/preview-main.png",
-    "docs/preview-dock.png"
-  ],
-  "highlights": [
-    "支持文本、图片历史自动记录与搜索",
-    "支持独立边缘窗口钉住与一键保窗粘贴"
-  ],
-  "detailDescription": "## 功能特性\n\n- 按快捷键随时呼出历史剪贴板\n- 支持 **钉住窗口** 并直接粘贴到当前输入框"
+  "category": "productivity"
 }
 ```
 
@@ -94,7 +85,7 @@ Fork 本仓库，在 `registry.json` 的 `plugins` 数组中添加一条记录�
 | `category` | 否 | 分类：`dev`（开发效率）、`productivity`（效率工具）、`design`（视觉设计） |
 | `assetPattern` | 否 | Release 中插件包的通配符，默认 `*.zip` |
 | `includePrerelease` | 否 | 是否允许同步 Pre-release，默认 `false` |
-| `iconUrl` | 否 | 自定义图标（`https://`、Data URL 或仓库相对路径），不填则自动提取 `manifest.icon` / `iconUrl` |
+| `iconUrl` | 否 | 自定义图标（`https://` 或仓库相对路径），不填则自动提取 `manifest.icon` / `iconUrl` |
 | `screenshots` | 否 | 预览图数组（`https://` 或仓库相对路径，最多 10 张），不填则自动提取 `manifest.screenshots` / `previews` |
 | `highlights` | 否 | 核心亮点列表（最多 12 条），不填则自动提取 `manifest.highlights` |
 | `detailDescription` | 否 | 详情页富文本介绍（支持轻量 Markdown），不填则自动提取 `manifest.detailDescription` |

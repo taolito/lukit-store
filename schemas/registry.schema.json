@@ -50,7 +50,7 @@
           },
           "iconUrl": {
             "type": "string",
-            "description": "可选：自定义插件图标（https:// 链接、data:image/ Data URL 或仓库内相对路径如 assets/icon.png），不填则自动从 manifest.json 提取"
+            "description": "可选：自定义插件图标（https:// 链接或仓库内相对路径如 assets/icon.png），不填则自动从 manifest.json 提取并优先解析为源仓库 URL"
           },
           "screenshots": {
             "type": "array",
