@@ -1,9 +1,9 @@
 {
   "name": "Lukit 官方社区源",
   "schemaVersion": 2,
-  "updatedAt": "2026-12-19T16:15:23Z",
+  "updatedAt": "2026-12-19T16:31:36Z",
   "pluginCount": 1,
-  "totalDownloads": 1,
+  "totalDownloads": 3,
   "plugins": [
     {
       "id": "clipboard",
@@ -39,8 +39,8 @@
       "releaseTag": "v0.2.4",
       "releaseUrl": "https://github.com/taolito/lukit-plugin-clipboard/releases/tag/v0.2.4",
       "publishedAt": "2026-12-19T15:00:10Z",
-      "downloads": 1,
-      "latestReleaseDownloads": 1,
+      "downloads": 3,
+      "latestReleaseDownloads": 3,
       "stars": 0,
       "assetId": 906421049,
       "assetUpdatedAt": "2026-12-19T15:00:10Z",
