@@ -2,19 +2,21 @@
 """Lukit 插件商店元数据聚合脚本（纯 Python 3 标准库，零外部依赖）。
 
 职责：
-1. 读取人工维护的 registry.json（仅记录插件 ID 与独立 GitHub 仓库）。
+1. 读取人工维护的 registry.json（仅记录插件 ID、独立 GitHub 仓库与可选覆盖字段）。
 2. 通过 GitHub Releases API 拉取每个插件仓库的全部已发布 Release，统计所有历史版本插件包的总下载量（downloads）。
 3. 定位最新正式版 Release 的插件 .zip 资产：
    - 若资产与现有 store.json 缓存一致（assetId + assetUpdatedAt + downloadUrl 未变），直接复用已校验的
      sha256 与 manifest 元数据，避免定时同步重复下载 .zip 导致 GitHub 下载量虚增；
    - 若发现新版本或资产更新，则下载 .zip 计算真实 SHA-256，执行与 Lukit 客户端一致的安全校验
-     （Zip Slip 防护、单文件 20 MB / 解压总计 50 MB / 最多 500 条目限制），并提取 manifest.json 元数据。
+     （Zip Slip 防护、单文件 20 MB / 解压总计 50 MB / 最多 500 条目限制），并提取 manifest.json 元数据
+     （含 icon/iconUrl、screenshots/previews、highlights、detailDescription）。
 4. 输出与 Lukit 客户端完全兼容的 store.json（无实质变更时不改动 updatedAt，避免产生无意义 commit）。
 """
 
 from __future__ import annotations
 
 import argparse
+import base64
 import fnmatch
 import hashlib
 import io
@@ -36,12 +38,36 @@ DEFAULT_REGISTRY_PATH = ROOT / "registry.json"
 DEFAULT_STORE_PATH = ROOT / "store.json"
 
 GITHUB_API_BASE = "https://api.github.com"
-USER_AGENT = "lukit-store-sync/2.0"
+USER_AGENT = "lukit-store-sync/2.1"
 
 # 与 Lukit src-tauri/src/store/mod.rs 保持完全一致的安全阈值
 MAX_ZIP_ENTRIES = 500
 MAX_SINGLE_FILE_BYTES = 20 * 1024 * 1024
 MAX_TOTAL_EXTRACTED_BYTES = 50 * 1024 * 1024
+
+# 包内相对图标自动内联为 Data URL 的体积上限（避免 store.json 膨胀；超出则回退至 raw.githubusercontent.com）
+MAX_INLINE_ICON_BYTES = 64 * 1024
+MAX_SCREENSHOTS = 10
+MAX_HIGHLIGHTS = 12
+
+ICON_MIME_TYPES = {
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".webp": "image/webp",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".gif": "image/gif",
+    ".ico": "image/x-icon",
+}
+ALLOWED_DATA_IMAGE_PREFIXES = (
+    "data:image/png;base64,",
+    "data:image/jpeg;base64,",
+    "data:image/webp;base64,",
+    "data:image/gif;base64,",
+    "data:image/svg+xml;base64,",
+    "data:image/svg+xml,",
+    "data:image/x-icon;base64,",
+)
 
 ALLOWED_CATEGORIES = {"dev", "productivity", "design"}
 REPO_PATTERN = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
@@ -75,7 +101,7 @@ def format_size(num_bytes: int) -> str:
     return f"{mb:.2f} MB" if mb < 10 else f"{mb:.1f} MB"
 
 
-def dedup_preserve_order(items: list[str]) -> list[str]:
+def dedup_preserve_order(items: list[Any], limit: int | None = None) -> list[str]:
     seen: set[str] = set()
     result: list[str] = []
     for item in items:
@@ -85,6 +111,8 @@ def dedup_preserve_order(items: list[str]) -> list[str]:
         if cleaned and cleaned not in seen:
             seen.add(cleaned)
             result.append(cleaned)
+            if limit is not None and len(result) >= limit:
+                break
     return result
 
 
@@ -102,8 +130,110 @@ def is_safe_zip_member(name: str) -> bool:
     return True
 
 
+def normalize_relative_asset_path(raw_path: str) -> str:
+    """规范化并校验仓库/包内相对路径（拒绝路径穿越与危险协议）。"""
+    cleaned = raw_path.strip().replace("\\", "/")
+    while cleaned.startswith("./"):
+        cleaned = cleaned[2:]
+    if not cleaned or not is_safe_zip_member(cleaned):
+        raise SyncError(f"非法的资源相对路径: {raw_path!r}")
+    return cleaned
+
+
+def build_raw_github_url(repo: str, ref: str, rel_path: str) -> str:
+    safe_rel = normalize_relative_asset_path(rel_path)
+    encoded_ref = urllib.parse.quote(ref, safe="/")
+    encoded_path = urllib.parse.quote(safe_rel, safe="/")
+    return f"https://raw.githubusercontent.com/{repo}/{encoded_ref}/{encoded_path}"
+
+
+def resolve_media_url(
+    raw_value: str,
+    repo: str,
+    ref: str,
+    *,
+    allow_data_uri: bool = False,
+    field_name: str = "url",
+) -> str:
+    """解析媒体地址：允许 https://、可选安全 data:image/，或自动将相对路径转为 raw.githubusercontent.com URL。"""
+    val = raw_value.strip()
+    if not val:
+        raise SyncError(f"{field_name} 不能为空")
+
+    lower = val.lower()
+    if lower.startswith("https://"):
+        parsed = urllib.parse.urlparse(val)
+        if not parsed.netloc:
+            raise SyncError(f"{field_name} 缺少有效主机名: {val!r}")
+        return val
+
+    if allow_data_uri and lower.startswith("data:"):
+        if any(lower.startswith(prefix) for prefix in ALLOWED_DATA_IMAGE_PREFIXES):
+            return val
+        raise SyncError(f"{field_name} 使用了不受支持的 Data URL 类型")
+
+    if "://" in val or lower.startswith(("javascript:", "file:", "http:", "data:")):
+        raise SyncError(f"{field_name} 使用了不安全的协议: {val!r}")
+
+    return build_raw_github_url(repo, ref, val)
+
+
+def resolve_screenshots_list(
+    raw_items: list[Any],
+    repo: str,
+    ref: str,
+) -> list[str]:
+    resolved: list[str] = []
+    seen: set[str] = set()
+    for item in raw_items:
+        if not isinstance(item, str) or not item.strip():
+            continue
+        url = resolve_media_url(
+            item,
+            repo,
+            ref,
+            allow_data_uri=False,
+            field_name="screenshots",
+        )
+        if url not in seen:
+            seen.add(url)
+            resolved.append(url)
+            if len(resolved) >= MAX_SCREENSHOTS:
+                break
+    return resolved
+
+
+def try_inline_zip_icon(
+    zf: zipfile.ZipFile,
+    root_prefix: str,
+    rel_icon_path: str,
+    file_name_set: set[str],
+) -> str | None:
+    """若插件包内存在轻量图标文件（<= 64 KB），编码为 Data URL 供商店直接展示。"""
+    safe_rel = normalize_relative_asset_path(rel_icon_path)
+    ext = PurePosixPath(safe_rel).suffix.lower()
+    mime = ICON_MIME_TYPES.get(ext)
+    if not mime:
+        return None
+
+    member = f"{root_prefix}{safe_rel}"
+    if member not in file_name_set:
+        return None
+
+    info = zf.getinfo(member)
+    if info.file_size == 0 or info.file_size > MAX_INLINE_ICON_BYTES:
+        return None
+
+    raw_bytes = zf.read(member)
+    if len(raw_bytes) > MAX_INLINE_ICON_BYTES:
+        return None
+
+    b64 = base64.b64encode(raw_bytes).decode("ascii")
+    return f"data:{mime};base64,{b64}"
+
+
 def inspect_plugin_zip(zip_bytes: bytes, expected_plugin_id: str) -> dict[str, Any]:
-    """校验插件 .zip 安全性并提取 manifest.json 元数据与真实 SHA-256。"""
+    """校验插件 .zip 安全性并提取 manifest.json 元数据（含图标、预览图、亮点、富文本介绍）与真实 SHA-256。"""
     validate_plugin_id(expected_plugin_id)
     sha256_hex = hashlib.sha256(zip_bytes).hexdigest()
 
@@ -139,17 +269,22 @@ def inspect_plugin_zip(zip_bytes: bytes, expected_plugin_id: str) -> dict[str, A
             if not info.is_dir():
                 file_names.append(member_name)
 
+        file_name_set = set(file_names)
+
         # 支持根目录直接放 manifest.json，或单层子目录包裹 manifest.json（与 Lukit resolve_extracted_root 一致）
         manifest_member: str | None = None
-        if "manifest.json" in file_names:
+        root_prefix = ""
+        if "manifest.json" in file_name_set:
             manifest_member = "manifest.json"
+            root_prefix = ""
         else:
             top_levels = {PurePosixPath(name).parts[0] for name in file_names if name}
             if len(top_levels) == 1:
                 only_dir = next(iter(top_levels))
                 candidate = f"{only_dir}/manifest.json"
-                if candidate in file_names:
+                if candidate in file_name_set:
                     manifest_member = candidate
+                    root_prefix = f"{only_dir}/"
 
         if manifest_member is None:
             raise SyncError("插件包根目录（或单层子目录）未找到 manifest.json")
@@ -160,38 +295,80 @@ def inspect_plugin_zip(zip_bytes: bytes, expected_plugin_id: str) -> dict[str, A
         except Exception as exc:
             raise SyncError(f"manifest.json 解析失败: {exc}") from exc
 
-    if not isinstance(manifest, dict):
-        raise SyncError("manifest.json 根节点必须为 JSON 对象")
+        if not isinstance(manifest, dict):
+            raise SyncError("manifest.json 根节点必须为 JSON 对象")
 
-    manifest_id = manifest.get("id")
-    if manifest_id != expected_plugin_id:
-        raise SyncError(
-            f"manifest.id ({manifest_id!r}) 与 registry.json 中声明的 id ({expected_plugin_id!r}) 不一致"
+        manifest_id = manifest.get("id")
+        if manifest_id != expected_plugin_id:
+            raise SyncError(
+                f"manifest.id ({manifest_id!r}) 与 registry.json 中声明的 id ({expected_plugin_id!r}) 不一致"
+            )
+
+        name = str(manifest.get("name") or "").strip()
+        version = str(manifest.get("version") or "").strip()
+        if not name or not version:
+            raise SyncError("manifest.json 缺少必填字段 name 或 version")
+
+        permissions = dedup_preserve_order(
+            manifest.get("permissions") if isinstance(manifest.get("permissions"), list) else []
         )
 
-    name = str(manifest.get("name") or "").strip()
-    version = str(manifest.get("version") or "").strip()
-    if not name or not version:
-        raise SyncError("manifest.json 缺少必填字段 name 或 version")
+        cmds: list[str] = []
+        regex_cmds: list[str] = []
+        features = manifest.get("features")
+        if isinstance(features, list):
+            for feat in features:
+                if not isinstance(feat, dict):
+                    continue
+                if isinstance(feat.get("cmds"), list):
+                    cmds.extend(feat["cmds"])
+                raw_regex = feat.get("regexCmds")
+                if not isinstance(raw_regex, list):
+                    raw_regex = feat.get("matchRegex")
+                if isinstance(raw_regex, list):
+                    regex_cmds.extend(raw_regex)
 
-    permissions = dedup_preserve_order(
-        manifest.get("permissions") if isinstance(manifest.get("permissions"), list) else []
-    )
+        # 提取图标：兼容 manifest.iconUrl / manifest.icon；若为包内相对图标且 <= 64 KB 则直接内联为 Data URL
+        raw_icon = manifest.get("iconUrl")
+        if not isinstance(raw_icon, str) or not raw_icon.strip():
+            raw_icon = manifest.get("icon")
 
-    cmds: list[str] = []
-    regex_cmds: list[str] = []
-    features = manifest.get("features")
-    if isinstance(features, list):
-        for feat in features:
-            if not isinstance(feat, dict):
-                continue
-            if isinstance(feat.get("cmds"), list):
-                cmds.extend(feat["cmds"])
-            raw_regex = feat.get("regexCmds")
-            if not isinstance(raw_regex, list):
-                raw_regex = feat.get("matchRegex")
-            if isinstance(raw_regex, list):
-                regex_cmds.extend(raw_regex)
+        resolved_icon: str | None = None
+        if isinstance(raw_icon, str) and raw_icon.strip():
+            icon_str = raw_icon.strip()
+            icon_lower = icon_str.lower()
+            if icon_lower.startswith(("https://", "data:")):
+                resolved_icon = icon_str
+            elif "://" not in icon_str and not icon_lower.startswith(("javascript:", "file:", "http:")):
+                inlined = try_inline_zip_icon(zf, root_prefix, icon_str, file_name_set)
+                resolved_icon = inlined if inlined is not None else icon_str
+            else:
+                raise SyncError(f"manifest 图标地址使用了不安全的协议: {icon_str!r}")
+
+        # 提取预览图：兼容 manifest.screenshots / manifest.previews
+        raw_screenshots = manifest.get("screenshots")
+        if not isinstance(raw_screenshots, list):
+            raw_screenshots = manifest.get("previews")
+        manifest_screenshots = (
+            dedup_preserve_order(raw_screenshots, limit=MAX_SCREENSHOTS)
+            if isinstance(raw_screenshots, list)
+            else []
+        )
+
+        # 提取核心亮点与多行 Markdown 详细介绍
+        raw_highlights = manifest.get("highlights")
+        manifest_highlights = (
+            dedup_preserve_order(raw_highlights, limit=MAX_HIGHLIGHTS)
+            if isinstance(raw_highlights, list)
+            else []
+        )
+
+        raw_detail = manifest.get("detailDescription")
+        manifest_detail = (
+            raw_detail.strip()
+            if isinstance(raw_detail, str) and raw_detail.strip()
+            else None
+        )
 
     return {
         "id": manifest_id,
@@ -202,6 +379,10 @@ def inspect_plugin_zip(zip_bytes: bytes, expected_plugin_id: str) -> dict[str, A
         "permissions": permissions,
         "cmds": dedup_preserve_order(cmds),
         "regexCmds": dedup_preserve_order(regex_cmds),
+        "iconUrl": resolved_icon,
+        "screenshots": manifest_screenshots,
+        "highlights": manifest_highlights,
+        "detailDescription": manifest_detail,
         "sha256": sha256_hex,
         "size": format_size(len(zip_bytes)),
         "sizeBytes": len(zip_bytes),
@@ -381,6 +562,24 @@ def validate_registry(registry: Any) -> list[dict[str, Any]]:
                 f"插件 {plugin_id} 的 category ({category!r}) 不在允许列表 {sorted(ALLOWED_CATEGORIES)} 中"
             )
 
+        icon_url = item.get("iconUrl")
+        if icon_url is not None and (not isinstance(icon_url, str) or not icon_url.strip()):
+            raise SyncError(f"插件 {plugin_id} 的 iconUrl 必须为非空字符串")
+
+        screenshots = item.get("screenshots")
+        if screenshots is not None:
+            if not isinstance(screenshots, list) or not all(
+                isinstance(s, str) and s.strip() for s in screenshots
+            ):
+                raise SyncError(f"插件 {plugin_id} 的 screenshots 必须为非空字符串数组")
+
+        highlights = item.get("highlights")
+        if highlights is not None:
+            if not isinstance(highlights, list) or not all(
+                isinstance(h, str) and h.strip() for h in highlights
+            ):
+                raise SyncError(f"插件 {plugin_id} 的 highlights 必须为非空字符串数组")
+
         validated.append(item)
 
     return validated
@@ -431,6 +630,9 @@ def sync_single_plugin(
     if not download_url.startswith("https://"):
         raise SyncError(f"插件 {plugin_id} 的资产下载地址无效: {download_url!r}")
 
+    release_tag = str(latest_release.get("tag_name") or "").strip()
+    media_ref = release_tag or str(repo_info.get("default_branch") or "main")
+
     downloaded = False
     if can_reuse_cached_package(cached_entry, latest_asset, force_download):
         assert cached_entry is not None
@@ -442,6 +644,10 @@ def sync_single_plugin(
             "permissions": cached_entry.get("permissions", []),
             "cmds": cached_entry.get("cmds", []),
             "regexCmds": cached_entry.get("regexCmds", []),
+            "iconUrl": cached_entry.get("iconUrl"),
+            "screenshots": cached_entry.get("screenshots", []),
+            "highlights": cached_entry.get("highlights", []),
+            "detailDescription": cached_entry.get("detailDescription"),
             "sha256": cached_entry["sha256"],
             "size": cached_entry.get("size") or format_size(int(latest_asset.get("size") or 0)),
         }
@@ -454,6 +660,42 @@ def sync_single_plugin(
     default_author = str((repo_info.get("owner") or {}).get("login") or repo.split("/")[0])
     author = str(reg_item.get("author") or pkg_meta["author"] or default_author).strip()
     description = pkg_meta["description"] or str(repo_info.get("description") or "").strip()
+
+    # 图标解析：registry.iconUrl 优先，其次 manifest.iconUrl / icon（支持 Data URL、https:// 或相对路径转 raw URL）
+    raw_icon_val = reg_item.get("iconUrl") or pkg_meta.get("iconUrl")
+    icon_url = (
+        resolve_media_url(
+            str(raw_icon_val),
+            repo,
+            media_ref,
+            allow_data_uri=True,
+            field_name="iconUrl",
+        )
+        if raw_icon_val
+        else None
+    )
+
+    # 预览图解析：registry.screenshots 优先，其次 manifest.screenshots / previews
+    raw_screenshots = (
+        reg_item["screenshots"]
+        if isinstance(reg_item.get("screenshots"), list)
+        else pkg_meta.get("screenshots") or []
+    )
+    screenshots = resolve_screenshots_list(raw_screenshots, repo, media_ref)
+
+    # 核心亮点：registry.highlights 优先，其次 manifest.highlights
+    raw_highlights = (
+        reg_item["highlights"]
+        if isinstance(reg_item.get("highlights"), list)
+        else pkg_meta.get("highlights") or []
+    )
+    highlights = dedup_preserve_order(raw_highlights, limit=MAX_HIGHLIGHTS)
+
+    # 富文本/多行功能介绍：registry.detailDescription 优先，其次 manifest.detailDescription
+    raw_detail = reg_item.get("detailDescription") or pkg_meta.get("detailDescription")
+    detail_description = (
+        str(raw_detail).strip() if isinstance(raw_detail, str) and raw_detail.strip() else None
+    )
 
     entry: dict[str, Any] = {
         "id": plugin_id,
@@ -470,7 +712,7 @@ def sync_single_plugin(
         "repo": repo,
         "repoUrl": repo_html_url,
         "homepage": str(reg_item.get("homepage") or repo_info.get("homepage") or repo_html_url),
-        "releaseTag": str(latest_release.get("tag_name") or ""),
+        "releaseTag": release_tag,
         "releaseUrl": str(latest_release.get("html_url") or repo_html_url),
         "publishedAt": latest_release.get("published_at") or latest_release.get("created_at"),
         "downloads": total_downloads,
@@ -482,8 +724,14 @@ def sync_single_plugin(
 
     if reg_item.get("category"):
         entry["category"] = reg_item["category"]
-    if reg_item.get("detailDescription"):
-        entry["detailDescription"] = str(reg_item["detailDescription"]).strip()
+    if icon_url:
+        entry["iconUrl"] = icon_url
+    if screenshots:
+        entry["screenshots"] = screenshots
+    if highlights:
+        entry["highlights"] = highlights
+    if detail_description:
+        entry["detailDescription"] = detail_description
 
     return entry, downloaded
 
@@ -529,13 +777,15 @@ def write_step_summary(
     if entries:
         lines.extend(
             [
-                "| 插件 ID | 名称 | 最新版本 | 总下载量 | Stars | 仓库 |",
-                "| :--- | :--- | :--- | ---: | ---: | :--- |",
+                "| 插件 ID | 名称 | 最新版本 | 总下载量 | 图标 | 预览图 | 仓库 |",
+                "| :--- | :--- | :--- | ---: | :---: | ---: | :--- |",
             ]
         )
         for p in entries:
+            has_icon = "✅" if p.get("iconUrl") else "—"
+            shot_cnt = len(p.get("screenshots") or [])
             lines.append(
-                f"| `{p['id']}` | {p['name']} | `{p['version']}` | {p.get('downloads', 0):,} | {p.get('stars', 0):,} | [{p['repo']}]({p['repoUrl']}) |"
+                f"| `{p['id']}` | {p['name']} | `{p['version']}` | {p.get('downloads', 0):,} | {has_icon} | {shot_cnt} | [{p['repo']}]({p['repoUrl']}) |"
             )
         lines.append("")
     if warnings:
@@ -611,7 +861,9 @@ def main() -> int:
             mode_label = "downloaded+verified" if downloaded else "cached"
             print(
                 f"[OK] {plugin_id}@{entry['version']} "
-                f"downloads={entry['downloads']} ({mode_label})"
+                f"downloads={entry['downloads']} "
+                f"icon={'yes' if entry.get('iconUrl') else 'no'} "
+                f"screenshots={len(entry.get('screenshots') or [])} ({mode_label})"
             )
         except Exception as exc:
             has_failure = True

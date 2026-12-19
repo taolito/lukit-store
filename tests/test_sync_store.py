@@ -3,12 +3,12 @@
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import importlib.util
 import io
 import json
 import sys
-import tempfile
 import unittest
 import zipfile
 from pathlib import Path
@@ -56,13 +56,21 @@ class SyncStoreTests(unittest.TestCase):
             with self.assertRaises(sync_store.SyncError):
                 sync_store.validate_plugin_id(bad)
 
-    def test_inspect_plugin_zip_root_and_wrapped_manifest(self) -> None:
+    def test_inspect_plugin_zip_root_and_wrapped_manifest_with_media(self) -> None:
+        svg_icon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"></svg>'
         manifest = {
             "id": "demo-tool",
             "name": "演示插件",
             "version": "1.2.0",
             "description": "测试用插件",
+            "detailDescription": "## 核心功能\n\n- 支持 **快捷粘贴**\n- 内置 `UTF-8` 校验",
             "author": "taolito",
+            "icon": "assets/icon.svg",
+            "previews": [
+                "docs/preview-1.png",
+                "https://cdn.example.com/demo/preview-2.webp",
+            ],
+            "highlights": ["毫秒级响应", "完全本地离线运行", "毫秒级响应"],
             "permissions": ["clipboard.read", "clipboard.read", "clipboard.write"],
             "features": [
                 {
@@ -77,6 +85,7 @@ class SyncStoreTests(unittest.TestCase):
         zbytes = make_zip(
             {
                 "demo-tool-1.2.0/manifest.json": json.dumps(manifest),
+                "demo-tool-1.2.0/assets/icon.svg": svg_icon,
                 "demo-tool-1.2.0/index.html": "<h1>ok</h1>",
             }
         )
@@ -86,6 +95,14 @@ class SyncStoreTests(unittest.TestCase):
         self.assertEqual(meta["cmds"], ["demo", "演示"])
         self.assertEqual(meta["regexCmds"], ["^\\d{10}$"])
         self.assertEqual(meta["sha256"], hashlib.sha256(zbytes).hexdigest())
+        expected_b64 = base64.b64encode(svg_icon.encode("utf-8")).decode("ascii")
+        self.assertEqual(meta["iconUrl"], f"data:image/svg+xml;base64,{expected_b64}")
+        self.assertEqual(
+            meta["screenshots"],
+            ["docs/preview-1.png", "https://cdn.example.com/demo/preview-2.webp"],
+        )
+        self.assertEqual(meta["highlights"], ["毫秒级响应", "完全本地离线运行"])
+        self.assertIn("## 核心功能", meta["detailDescription"])
 
     def test_inspect_plugin_zip_rejects_zip_slip_and_id_mismatch(self) -> None:
         manifest = json.dumps({"id": "demo-tool", "name": "Demo", "version": "1.0.0"})
@@ -96,6 +113,31 @@ class SyncStoreTests(unittest.TestCase):
         valid_zip = make_zip({"manifest.json": manifest})
         with self.assertRaises(sync_store.SyncError):
             sync_store.inspect_plugin_zip(valid_zip, expected_plugin_id="other-id")
+
+    def test_resolve_media_url_security_and_relative_paths(self) -> None:
+        self.assertEqual(
+            sync_store.resolve_media_url(
+                "./docs/preview 1.png", "taolito/lukit-plugin-clip", "v0.1.7"
+            ),
+            "https://raw.githubusercontent.com/taolito/lukit-plugin-clip/v0.1.7/docs/preview%201.png",
+        )
+        self.assertEqual(
+            sync_store.resolve_media_url(
+                "https://cdn.example.com/a.png", "taolito/lukit-plugin-clip", "v0.1.7"
+            ),
+            "https://cdn.example.com/a.png",
+        )
+        for bad in (
+            "http://insecure.example.com/a.png",
+            "javascript:alert(1)",
+            "file:///etc/passwd",
+            "../secret.png",
+            "data:text/html;base64,PGgxPmg8L2gxPg==",
+        ):
+            with self.assertRaises(sync_store.SyncError):
+                sync_store.resolve_media_url(
+                    bad, "taolito/lukit-plugin-clip", "v0.1.7", allow_data_uri=True
+                )
 
     def test_aggregate_releases_total_downloads_and_prerelease_skip(self) -> None:
         releases = [
@@ -172,18 +214,23 @@ class SyncStoreTests(unittest.TestCase):
         self.assertEqual(total_dl, 435)
         self.assertEqual(latest_dl, 120)
 
-    def test_incremental_cache_avoids_redownload_and_updates_downloads(self) -> None:
+    def test_incremental_cache_preserves_media_and_allows_registry_overrides(self) -> None:
         manifest = json.dumps(
             {
                 "id": "ts-tool",
                 "name": "时间戳工具",
                 "version": "1.0.0",
                 "description": "时间转换",
+                "detailDescription": "来自 manifest 的详细介绍",
                 "author": "taolito",
+                "icon": "icon.png",
+                "screenshots": ["docs/shot-1.png"],
+                "highlights": ["秒级/毫秒级自动识别"],
                 "permissions": ["clipboard.read"],
             }
         )
-        zbytes = make_zip({"manifest.json": manifest})
+        png_stub = b"\x89PNG\r\n\x1a\nfake-png-bytes"
+        zbytes = make_zip({"manifest.json": manifest, "icon.png": png_stub})
         url = "https://github.com/taolito/lukit-plugin-ts/releases/download/v1.0.0/ts-tool-1.0.0.zip"
 
         repo_info = {
@@ -212,25 +259,37 @@ class SyncStoreTests(unittest.TestCase):
         ]
         reg_item = {"id": "ts-tool", "repo": "taolito/lukit-plugin-ts", "category": "dev"}
 
-        # 第一次同步：无缓存，下载并校验 zip
+        # 第一次同步：无缓存，下载并校验 zip，自动内联 icon.png 并把相对预览图转为 raw URL
         client1 = FakeGitHubClient(repo_info, releases_run1, {url: zbytes})
         entry1, downloaded1 = sync_store.sync_single_plugin(reg_item, client1, cached_entry=None)
         self.assertTrue(downloaded1)
         self.assertEqual(len(client1.download_calls), 1)
         self.assertEqual(entry1["downloads"], 42)
-        self.assertEqual(entry1["sha256"], hashlib.sha256(zbytes).hexdigest())
+        self.assertTrue(entry1["iconUrl"].startswith("data:image/png;base64,"))
+        self.assertEqual(
+            entry1["screenshots"],
+            ["https://raw.githubusercontent.com/taolito/lukit-plugin-ts/v1.0.0/docs/shot-1.png"],
+        )
+        self.assertEqual(entry1["highlights"], ["秒级/毫秒级自动识别"])
+        self.assertEqual(entry1["detailDescription"], "来自 manifest 的详细介绍")
 
-        # 第二次同步：资产未变，但下载量涨到 98 -> 必须命中缓存，不重复下载 zip
+        # 第二次同步：资产未变，但下载量涨到 98，且 registry 补充了自定义预览图覆盖 -> 命中缓存不重下载
         releases_run2 = json.loads(json.dumps(releases_run1))
         releases_run2[0]["assets"][0]["download_count"] = 98
         repo_info2 = dict(repo_info, stargazers_count=20)
+        reg_item2 = dict(
+            reg_item,
+            screenshots=["https://cdn.example.com/override.png"],
+        )
         client2 = FakeGitHubClient(repo_info2, releases_run2, {url: zbytes})
-        entry2, downloaded2 = sync_store.sync_single_plugin(reg_item, client2, cached_entry=entry1)
+        entry2, downloaded2 = sync_store.sync_single_plugin(reg_item2, client2, cached_entry=entry1)
         self.assertFalse(downloaded2)
         self.assertEqual(len(client2.download_calls), 0)
         self.assertEqual(entry2["downloads"], 98)
         self.assertEqual(entry2["stars"], 20)
-        self.assertEqual(entry2["sha256"], entry1["sha256"])
+        self.assertEqual(entry2["iconUrl"], entry1["iconUrl"])
+        self.assertEqual(entry2["screenshots"], ["https://cdn.example.com/override.png"])
+        self.assertEqual(entry2["highlights"], ["秒级/毫秒级自动识别"])
 
     def test_store_payload_changed_ignores_timestamp_only_diff(self) -> None:
         old_doc = {

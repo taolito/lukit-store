@@ -48,9 +48,31 @@
             "default": false,
             "description": "是否允许同步 prerelease 预发布版本，默认 false"
           },
+          "iconUrl": {
+            "type": "string",
+            "description": "可选：自定义插件图标（https:// 链接、data:image/ Data URL 或仓库内相对路径如 assets/icon.png），不填则自动从 manifest.json 提取"
+          },
+          "screenshots": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "可选：插件功能预览图列表（https:// 链接或仓库内相对路径如 docs/preview-1.png），不填则自动从 manifest.json 的 screenshots/previews 提取"
+          },
+          "highlights": {
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "可选：详情页「核心亮点」勾选列表，不填则自动从 manifest.json 提取"
+          },
           "detailDescription": {
             "type": "string",
-            "description": "可选：补充或覆盖商店详情页展示的详细介绍"
+            "description": "可选：补充或覆盖商店详情页展示的详细介绍（支持多段落、##/### 标题、列表、加粗与行内代码等轻量 Markdown）"
           },
           "homepage": {
             "type": "string",
