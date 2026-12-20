@@ -6,6 +6,11 @@
       "id": "clipboard",
       "repo": "taolito/lukit-plugin-clipboard",
       "category": "productivity"
+    },
+    {
+      "id": "timestamp-converter",
+      "repo": "taolito/lukit-plugin-timestamp-converter",
+      "category": "dev"
     }
   ]
 }
