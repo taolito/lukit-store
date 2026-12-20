@@ -2,13 +2,13 @@
   "version": 1,
   "plugins": {
     "clipboard": {
-      "assetId": 909664993,
-      "assetUpdatedAt": "2026-12-20T08:09:42Z",
-      "downloadUrl": "https://github.com/taolito/lukit-plugin-clipboard/releases/download/v0.2.7/lukit-plugin-clipboard-v0.2.7.zip",
-      "releaseTag": "v0.2.7",
+      "assetId": 910897605,
+      "assetUpdatedAt": "2026-12-20T13:52:23Z",
+      "downloadUrl": "https://github.com/taolito/lukit-plugin-clipboard/releases/download/v0.2.9/clipboard-v0.2.9.zip",
+      "releaseTag": "v0.2.9",
       "pkgMeta": {
         "name": "剪切板",
-        "version": "0.2.7",
+        "version": "0.2.9",
         "description": "融合多彩实体便签质感与 Fluent 2 柔雾美学的剪切板历史插件，支持主搜索栏直连检索、四边独立抽屉与钉住保窗直接粘贴。",
         "author": "taolito",
         "permissions": [
@@ -30,7 +30,7 @@
           "cb"
         ],
         "regexCmds": [],
-        "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-clipboard/v0.2.7/icon.svg",
+        "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-clipboard/v0.2.9/icon.svg",
         "screenshots": [
           "docs/preview-main.png",
           "docs/preview-edge.png",
@@ -45,29 +45,29 @@
           "零依赖纯离线运行：支持手动新建便签、自定义纸色与置顶、二步安全清空及云端配置同步"
         ],
         "detailDescription": "## 插件简介\n\n**剪切板（`clipboard`）** 是一款专为 Lukit 打造的零依赖、纯离线多彩便签剪切板插件。它将日常高频使用的剪贴板历史整理为一张张触感温和的实体便签纸，兼顾键盘极速检索与多条目连续粘贴效率。\n\n## 核心特性\n\n- **多彩实体便签墙**：内置柠黄、樱粉、薄荷、晴蓝、薰衣草、暖杏 6 种纸色，自动识别 **文本、代码、链接、HEX/RGB 色值、图片缩略图与文件路径**，悬浮即可换色、置顶或删除。\n- **主界面 + 四边独立抽屉**：默认在 Lukit 主搜索栏下方展开，输入关键词实时联动筛选；也可一键或通过全局快捷键从屏幕 **上 / 右 / 下 / 左** 任意边缘滑出独立便签抽屉（左右纵向排布，上下横向排布）。\n- **钉住保窗直接粘贴**：开启「复制时同时输入」并钉住窗口后，点击便签会直接粘贴到当前光标所在输入框且不收起窗口；当前会话内已点击的卡片顺序保持稳定，外部新复制依然实时置顶，退出重进后自动恢复系统真实顺序。\n- **精细化交互设置**：内嵌 WinUI 3 设置面板并自动经 `sync.read/write` 同步，支持配置复制后自动关闭、复制时同时输入、独立界面呼出方向与全局快捷键、清空时是否保留置顶便签及按类型自动配纸色。\n\n## 常用操作\n\n- 在 Lukit 搜索框输入 `剪切板`、`剪贴板`、`便签` 或 `cb` 快速进入\n- 使用方向键 `↑↓←→` 选卡、`Enter` 或 `Ctrl+1~9` 极速粘贴、`Esc` 返回或退出",
-        "sha256": "9d5b7b1983f43545f05b5dc17d8e3c2b3b931966a64a8a8f38816634138224c1",
-        "size": "34 KB"
+        "sha256": "713266c221d42c3c25d4cfd70eaee3d07858d76477b7f8123f909a93cc0a2ff6",
+        "size": "859 KB"
       },
       "mediaCache": {
-        "https://raw.githubusercontent.com/taolito/lukit-plugin-clipboard/v0.2.7/docs/preview-main.png": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugin-clipboard/v0.2.9/docs/preview-main.png": {
           "full": "shot-1.webp",
           "thumb": "shot-1-thumb.webp"
         },
-        "https://raw.githubusercontent.com/taolito/lukit-plugin-clipboard/v0.2.7/docs/preview-edge.png": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugin-clipboard/v0.2.9/docs/preview-edge.png": {
           "full": "shot-2.webp",
           "thumb": "shot-2-thumb.webp"
         },
-        "https://raw.githubusercontent.com/taolito/lukit-plugin-clipboard/v0.2.7/docs/preview-settings.png": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugin-clipboard/v0.2.9/docs/preview-settings.png": {
           "full": "shot-3.webp",
           "thumb": "shot-3-thumb.webp"
         }
       }
     },
     "timestamp-converter": {
-      "assetId": 910334775,
-      "assetUpdatedAt": "2026-12-20T11:23:59Z",
-      "downloadUrl": "https://github.com/taolito/lukit-plugin-timestamp-converter/releases/download/v0.1.0/timestamp-converter-v0.1.0.zip",
-      "releaseTag": "v0.1.0",
+      "assetId": 911333252,
+      "assetUpdatedAt": "2026-12-20T15:43:04Z",
+      "downloadUrl": "https://github.com/taolito/lukit-plugin-timestamp-converter/releases/download/v0.1.1/timestamp-converter-v0.1.0.zip",
+      "releaseTag": "v0.1.1",
       "pkgMeta": {
         "name": "时间戳转换",
         "version": "0.1.0",
@@ -90,14 +90,37 @@
           "^\\s*-?\\d{10,19}\\s*$",
           "^\\s*\\d{4}[-/]\\d{1,2}[-/]\\d{1,2}(?:[T\\s]\\d{1,2}:\\d{2}(?::\\d{2}(?:\\.\\d{1,9})?)?(?:Z|z|[+-]\\d{2}:?\\d{2})?)?\\s*$"
         ],
-        "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.1.0/icon.svg",
-        "screenshots": [],
-        "highlights": [],
-        "detailDescription": null,
-        "sha256": "8eadd0c191c7a1ebfd55f50d7e12f0e9a24682911cfea1692fe7b70b050ae110",
-        "size": "23 KB"
+        "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.1.1/icon.svg",
+        "screenshots": [
+          "assets/preview-light.png",
+          "assets/preview-dark.png",
+          "assets/preview-picker.png"
+        ],
+        "highlights": [
+          "BigInt 底层零精度丢失，支持秒 / 毫秒 / 19 位纳秒双向转换",
+          "切换精度自动低位舍去或补零，毫秒与纳秒始终零值补齐",
+          "Windows 11 Fluent Design 质感，自动跟随宿主浅色 / 深色主题",
+          "自绘 Fluent 时区下拉（标注当前系统时区）与防裁剪日历时间选择器",
+          "支持关键词与正则直接唤起并智能路由，全结果区点击即复制"
+        ],
+        "detailDescription": "专为 Lukit 打造的 Windows 11 Fluent Design 风格高精度时间戳转换插件，基于 `@taolito/lukit-plugin-sdk` 开发，兼顾极速唤起与零精度丢失体验：\n\n- **BigInt 零精度丢失**：全面采用 `BigInt` 处理秒（`s`）、毫秒（`ms`）与 19 位纳秒（`ns`）双向换算，完整展示 29 位日期时间不截断、不丢位。\n- **全局精度联动与自动对齐**：顶部切换 `秒 / 毫秒 / 纳秒` 时联动全部模块，自动将已输入时间戳与日期时间的低位舍去或补零（毫秒固定保留 `.000`，纳秒固定保留 `.000000000`）。\n- **多时区自由切换与偏好记忆**：默认使用当前系统时区（下拉列表中特别标注「当前系统」），手动切换精度或时区后通过 Lukit SDK 自动持久化记住偏好。\n- **宿主输入智能路由**：在 Lukit 主搜索框输入 10~19 位时间戳或常见日期时间字符串（支持 `Z` 与 `±HH:MM` 偏移）即可直接唤起并自动识别精度填入转换，且不覆盖用户持久化的默认精度。\n- **点击即复制与 Fluent 日历选择器**：全结果区支持鼠标点击或键盘 `Enter` / `Space` 一键复制并弹出 Fluent Toast；日期时间输入支持手动编辑与自绘防裁剪日历时间弹窗。",
+        "sha256": "93b8d9dc480bb8f0db63b1141f8528fcef6c571d51dce394f597506aaae2433e",
+        "size": "387 KB"
       },
-      "mediaCache": {}
+      "mediaCache": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.1.1/assets/preview-light.png": {
+          "full": "shot-1.webp",
+          "thumb": "shot-1-thumb.webp"
+        },
+        "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.1.1/assets/preview-dark.png": {
+          "full": "shot-2.webp",
+          "thumb": "shot-2-thumb.webp"
+        },
+        "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.1.1/assets/preview-picker.png": {
+          "full": "shot-3.webp",
+          "thumb": "shot-3-thumb.webp"
+        }
+      }
     }
   }
 }
