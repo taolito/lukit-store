@@ -1,9 +1,9 @@
 {
   "name": "Lukit 官方社区源",
   "schemaVersion": 3,
-  "updatedAt": "2026-12-20T15:43:33Z",
+  "updatedAt": "2026-12-20T16:49:55Z",
   "pluginCount": 2,
-  "totalDownloads": 20,
+  "totalDownloads": 25,
   "plugins": [
     {
       "id": "clipboard",
@@ -39,8 +39,8 @@
       "releaseTag": "v0.2.9",
       "releaseUrl": "https://github.com/taolito/lukit-plugin-clipboard/releases/tag/v0.2.9",
       "publishedAt": "2026-12-20T13:52:23Z",
-      "downloads": 16,
-      "latestReleaseDownloads": 1,
+      "downloads": 18,
+      "latestReleaseDownloads": 3,
       "stars": 0,
       "detailPath": "details/clipboard.json",
       "detailUrl": "https://raw.githubusercontent.com/taolito/lukit-store/main/details/clipboard.json",
@@ -79,8 +79,8 @@
       "releaseTag": "v0.1.1",
       "releaseUrl": "https://github.com/taolito/lukit-plugin-timestamp-converter/releases/tag/v0.1.1",
       "publishedAt": "2026-12-20T15:43:04Z",
-      "downloads": 4,
-      "latestReleaseDownloads": 0,
+      "downloads": 7,
+      "latestReleaseDownloads": 3,
       "stars": 0,
       "detailPath": "details/timestamp-converter.json",
       "detailUrl": "https://raw.githubusercontent.com/taolito/lukit-store/main/details/timestamp-converter.json",
