@@ -1,18 +1,18 @@
 {
   "name": "Lukit 官方社区源",
   "schemaVersion": 3,
-  "updatedAt": "2026-12-20T07:48:06Z",
-  "pluginCount": 1,
-  "totalDownloads": 8,
+  "updatedAt": "2026-12-20T11:32:13Z",
+  "pluginCount": 2,
+  "totalDownloads": 12,
   "plugins": [
     {
       "id": "clipboard",
       "name": "剪切板",
-      "version": "0.2.6",
+      "version": "0.2.7",
       "description": "融合多彩实体便签质感与 Fluent 2 柔雾美学的剪切板历史插件，支持主搜索栏直连检索、四边独立抽屉与钉住保窗直接粘贴。",
       "author": "taolito",
-      "downloadUrl": "https://github.com/taolito/lukit-plugin-clipboard/releases/download/v0.2.6/lukit-plugin-clipboard-v0.2.6.zip",
-      "sha256": "52a01c3677963deb69195f2cf9e89a2c713cd91b768113af501d351072e1764c",
+      "downloadUrl": "https://github.com/taolito/lukit-plugin-clipboard/releases/download/v0.2.7/lukit-plugin-clipboard-v0.2.7.zip",
+      "sha256": "9d5b7b1983f43545f05b5dc17d8e3c2b3b931966a64a8a8f38816634138224c1",
       "permissions": [
         "clipboardHistory.read",
         "clipboardHistory.write",
@@ -36,16 +36,56 @@
       "repo": "taolito/lukit-plugin-clipboard",
       "repoUrl": "https://github.com/taolito/lukit-plugin-clipboard",
       "homepage": "https://github.com/taolito/lukit-plugin-clipboard",
-      "releaseTag": "v0.2.6",
-      "releaseUrl": "https://github.com/taolito/lukit-plugin-clipboard/releases/tag/v0.2.6",
-      "publishedAt": "2026-12-20T07:46:54Z",
-      "downloads": 8,
-      "latestReleaseDownloads": 0,
+      "releaseTag": "v0.2.7",
+      "releaseUrl": "https://github.com/taolito/lukit-plugin-clipboard/releases/tag/v0.2.7",
+      "publishedAt": "2026-12-20T08:09:42Z",
+      "downloads": 12,
+      "latestReleaseDownloads": 1,
       "stars": 0,
       "detailPath": "details/clipboard.json",
       "detailUrl": "https://raw.githubusercontent.com/taolito/lukit-store/main/details/clipboard.json",
       "category": "productivity",
-      "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-clipboard/v0.2.6/icon.svg"
+      "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-clipboard/v0.2.7/icon.svg"
+    },
+    {
+      "id": "timestamp-converter",
+      "name": "时间戳转换",
+      "version": "0.1.0",
+      "description": "Windows 11 Fluent Design 风格的高精度时间戳与日期时间双向转换工具，支持秒 / 毫秒 / 纳秒零精度丢失转换与多时区切换",
+      "author": "taolito",
+      "downloadUrl": "https://github.com/taolito/lukit-plugin-timestamp-converter/releases/download/v0.1.0/timestamp-converter-v0.1.0.zip",
+      "sha256": "8eadd0c191c7a1ebfd55f50d7e12f0e9a24682911cfea1692fe7b70b050ae110",
+      "permissions": [
+        "clipboard.write",
+        "theme.get",
+        "fs.read",
+        "fs.write",
+        "ui.notify"
+      ],
+      "size": "23 KB",
+      "cmds": [
+        "ts",
+        "timestamp",
+        "时间戳",
+        "time"
+      ],
+      "regexCmds": [
+        "^\\s*-?\\d{10,19}\\s*$",
+        "^\\s*\\d{4}[-/]\\d{1,2}[-/]\\d{1,2}(?:[T\\s]\\d{1,2}:\\d{2}(?::\\d{2}(?:\\.\\d{1,9})?)?(?:Z|z|[+-]\\d{2}:?\\d{2})?)?\\s*$"
+      ],
+      "repo": "taolito/lukit-plugin-timestamp-converter",
+      "repoUrl": "https://github.com/taolito/lukit-plugin-timestamp-converter",
+      "homepage": "https://github.com/taolito/lukit-plugin-timestamp-converter",
+      "releaseTag": "v0.1.0",
+      "releaseUrl": "https://github.com/taolito/lukit-plugin-timestamp-converter/releases/tag/v0.1.0",
+      "publishedAt": "2026-12-20T11:23:59Z",
+      "downloads": 0,
+      "latestReleaseDownloads": 0,
+      "stars": 0,
+      "detailPath": "details/timestamp-converter.json",
+      "detailUrl": "https://raw.githubusercontent.com/taolito/lukit-store/main/details/timestamp-converter.json",
+      "category": "dev",
+      "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.1.0/icon.svg"
     }
   ]
 }
