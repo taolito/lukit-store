@@ -1,20 +1,19 @@
 #!/usr/bin/env python3
-"""Lukit 插件商店元数据聚合脚本（纯 Python 3 标准库，零外部依赖）。
+"""Lukit 插件商店元数据聚合与静态资源优化脚本。
 
 职责：
 1. 读取人工维护的 registry.json（仅记录插件 ID、独立 GitHub 仓库与可选覆盖字段）。
 2. 通过 GitHub Releases API 拉取每个插件仓库的全部已发布 Release，统计所有历史版本插件包的总下载量（downloads）。
-3. 定位最新正式版 Release 的插件 .zip 资产：
-   - 若资产与现有 store.json 缓存一致（assetId + assetUpdatedAt + downloadUrl 未变，且无旧版 data: 图标），
-     直接复用已校验的 sha256 与 manifest 元数据，避免定时同步重复下载 .zip 导致 GitHub 下载量虚增；
-   - 若发现新版本或资产更新，则下载 .zip 计算真实 SHA-256，执行与 Lukit 客户端一致的安全校验
-     （Zip Slip 防护、单文件 20 MB / 解压总计 50 MB / 最多 500 条目限制），并提取 manifest.json 元数据
-     （含 icon/iconUrl、screenshots/previews、highlights、detailDescription）。
-4. 图标一律以轻量化 URL 路径写入 store.json（不写 Base64 Data URL）：
-   - 优先使用源插件仓库的 raw.githubusercontent.com/{repo}/{tag}/{icon}（通过 HEAD 探测可达性）；
-   - 若源仓库路径不可达（如构建产物目录与源码目录不一致导致 404），自动从 .zip 提取图标文件落盘至
-     本仓库 assets/icons/<id><ext>，并在 store.json 中指向本仓库 raw URL。
-5. 输出与 Lukit 客户端完全兼容的 store.json（无实质变更时不改动 updatedAt，避免产生无意义 commit）。
+3. 内部同步缓存与公开清单解耦（.sync-state.json）：
+   - assetId / assetUpdatedAt / mediaCache 等仅用于同步去重的内部状态写入 .sync-state.json，不污染公开 store.json；
+   - 资产未变时直接复用缓存，避免定时同步重复下载 .zip 导致 GitHub 下载量虚增。
+4. 两级索引输出（清单瘦身 + 按需加载）：
+   - store.json & store.min.json：仅包含列表页首屏所需轻量字段 + detailPath / detailUrl；
+   - details/<id>.json：按插件拆分的详情元数据（detailDescription、highlights、screenshots、screenshotThumbs）。
+5. 图标与预览图自动优化（纯 URL 路径，不写 Base64）：
+   - 图标优先指向源仓库 raw URL（HEAD 探测可达），404 时兜底提取至 assets/icons/<id>.<ext>（光栅图自动缩至 <=128px WebP）；
+   - 预览图在 Pillow 可用时自动压缩为分级 WebP：details 缩略图（<=640px）与灯箱大图（<=1440px）存至 assets/media/<id>/，
+     并记录源 URL 缓存避免重复下载转码。
 """
 
 from __future__ import annotations
@@ -26,6 +25,7 @@ import io
 import json
 import os
 import re
+import shutil
 import sys
 import urllib.error
 import urllib.parse
@@ -36,27 +36,45 @@ from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+try:
+    from PIL import Image, ImageOps
+
+    HAS_PILLOW = True
+except ImportError:
+    Image = None  # type: ignore[assignment]
+    ImageOps = None  # type: ignore[assignment]
+    HAS_PILLOW = False
+
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_REGISTRY_PATH = ROOT / "registry.json"
 DEFAULT_STORE_PATH = ROOT / "store.json"
+DEFAULT_STORE_MIN_PATH = ROOT / "store.min.json"
+DEFAULT_STATE_PATH = ROOT / ".sync-state.json"
+DEFAULT_DETAILS_DIR = ROOT / "details"
 DEFAULT_ICONS_DIR = ROOT / "assets" / "icons"
+DEFAULT_MEDIA_DIR = ROOT / "assets" / "media"
 DEFAULT_STORE_REPO = os.environ.get("GITHUB_REPOSITORY") or "taolito/lukit-store"
 DEFAULT_STORE_BRANCH = "main"
 
 GITHUB_API_BASE = "https://api.github.com"
-USER_AGENT = "lukit-store-sync/2.2"
+USER_AGENT = "lukit-store-sync/3.0"
 
 # 与 Lukit src-tauri/src/store/mod.rs 保持完全一致的安全阈值
 MAX_ZIP_ENTRIES = 500
 MAX_SINGLE_FILE_BYTES = 20 * 1024 * 1024
 MAX_TOTAL_EXTRACTED_BYTES = 50 * 1024 * 1024
 
-# 兜底提取到 assets/icons/ 的单图标体积上限
 MAX_FALLBACK_ICON_BYTES = 512 * 1024
+MAX_SCREENSHOT_DOWNLOAD_BYTES = 15 * 1024 * 1024
 MAX_SCREENSHOTS = 10
 MAX_HIGHLIGHTS = 12
 
+ICON_MAX_EDGE = 128
+SCREENSHOT_FULL_MAX_WIDTH = 1440
+SCREENSHOT_THUMB_MAX_WIDTH = 640
+
 ALLOWED_ICON_EXTENSIONS = {".svg", ".png", ".webp", ".jpg", ".jpeg", ".gif", ".ico"}
+RASTER_ICON_EXTENSIONS = {".png", ".webp", ".jpg", ".jpeg"}
 
 ALLOWED_CATEGORIES = {"dev", "productivity", "design"}
 REPO_PATTERN = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
@@ -180,6 +198,52 @@ def resolve_screenshots_list(
     return resolved
 
 
+def encode_webp_resized(
+    raw_bytes: bytes,
+    *,
+    max_width: int,
+    max_height: int | None = None,
+    quality: int = 80,
+) -> bytes:
+    """使用 Pillow 将图片按比例缩放并编码为 WebP（保持透明通道与 EXIF 方向）。"""
+    if not HAS_PILLOW or Image is None or ImageOps is None:
+        raise SyncError("当前环境未安装 Pillow，无法执行 WebP 压缩")
+    with Image.open(io.BytesIO(raw_bytes)) as img:
+        img = ImageOps.exif_transpose(img)
+        if img.mode not in ("RGB", "RGBA"):
+            has_alpha = "A" in img.getbands() or (
+                img.mode == "P" and "transparency" in img.info
+            )
+            img = img.convert("RGBA" if has_alpha else "RGB")
+
+        w, h = img.size
+        target_h = max_height if max_height is not None else max(h, 1)
+        scale = min(1.0, max_width / max(w, 1), target_h / max(h, 1))
+        if scale < 1.0:
+            new_size = (max(1, round(w * scale)), max(1, round(h * scale)))
+            img = img.resize(new_size, Image.Resampling.LANCZOS)
+
+        out = io.BytesIO()
+        img.save(out, format="WEBP", quality=quality, method=4)
+        return out.getvalue()
+
+
+def optimize_fallback_icon(ext: str, raw_bytes: bytes, optimize_media: bool) -> tuple[str, bytes]:
+    """光栅兜底图标自动压缩至 <=128×128 WebP；SVG/ICO/GIF 保持原格式。"""
+    if optimize_media and HAS_PILLOW and ext in RASTER_ICON_EXTENSIONS:
+        try:
+            webp_bytes = encode_webp_resized(
+                raw_bytes,
+                max_width=ICON_MAX_EDGE,
+                max_height=ICON_MAX_EDGE,
+                quality=88,
+            )
+            return ".webp", webp_bytes
+        except Exception:
+            return ext, raw_bytes
+    return ext, raw_bytes
+
+
 def try_extract_zip_icon(
     zf: zipfile.ZipFile,
     root_prefix: str,
@@ -228,7 +292,6 @@ def inspect_plugin_zip(zip_bytes: bytes, expected_plugin_id: str) -> dict[str, A
         file_names: list[str] = []
         for info in infos:
             member_name = info.filename
-            # 目录条目以 / 结尾，去除尾部斜杠后再做安全路径校验
             trimmed = member_name.rstrip("/")
             if trimmed and not is_safe_zip_member(trimmed):
                 raise SyncError(f"检测到非法路径条目（Zip Slip 防护）: {member_name!r}")
@@ -246,7 +309,6 @@ def inspect_plugin_zip(zip_bytes: bytes, expected_plugin_id: str) -> dict[str, A
 
         file_name_set = set(file_names)
 
-        # 支持根目录直接放 manifest.json，或单层子目录包裹 manifest.json（与 Lukit resolve_extracted_root 一致）
         manifest_member: str | None = None
         root_prefix = ""
         if "manifest.json" in file_name_set:
@@ -303,7 +365,6 @@ def inspect_plugin_zip(zip_bytes: bytes, expected_plugin_id: str) -> dict[str, A
                 if isinstance(raw_regex, list):
                     regex_cmds.extend(raw_regex)
 
-        # 提取图标声明：兼容 manifest.iconUrl / manifest.icon；若为相对路径同时保留包内原始字节供 404 时兜底
         raw_icon = manifest.get("iconUrl")
         if not isinstance(raw_icon, str) or not raw_icon.strip():
             raw_icon = manifest.get("icon")
@@ -321,7 +382,6 @@ def inspect_plugin_zip(zip_bytes: bytes, expected_plugin_id: str) -> dict[str, A
             else:
                 raise SyncError(f"manifest 图标地址使用了不受支持或不安全的协议: {icon_str!r}")
 
-        # 提取预览图：兼容 manifest.screenshots / manifest.previews
         raw_screenshots = manifest.get("screenshots")
         if not isinstance(raw_screenshots, list):
             raw_screenshots = manifest.get("previews")
@@ -331,7 +391,6 @@ def inspect_plugin_zip(zip_bytes: bytes, expected_plugin_id: str) -> dict[str, A
             else []
         )
 
-        # 提取核心亮点与多行 Markdown 详细介绍
         raw_highlights = manifest.get("highlights")
         manifest_highlights = (
             dedup_preserve_order(raw_highlights, limit=MAX_HIGHLIGHTS)
@@ -384,17 +443,13 @@ def aggregate_releases(
     asset_pattern: str = "*.zip",
     include_prerelease: bool = False,
 ) -> tuple[dict[str, Any], dict[str, Any], int, int]:
-    """从全部 Releases 中筛选最新版本插件包，并统计全历史版本总下载量。
-
-    返回: (latest_release, latest_asset, total_downloads, latest_release_downloads)
-    """
+    """从全部 Releases 中筛选最新版本插件包，并统计全历史版本总下载量。"""
     published = [r for r in releases if isinstance(r, dict) and not r.get("draft")]
     total_downloads = 0
     latest_release: dict[str, Any] | None = None
     latest_asset: dict[str, Any] | None = None
     latest_release_downloads = 0
 
-    # 按发布时间倒序排列，确保首个符合条件的就是最新版本
     def sort_key(rel: dict[str, Any]) -> str:
         return str(rel.get("published_at") or rel.get("created_at") or "")
 
@@ -408,16 +463,13 @@ def aggregate_releases(
             if rel.get("prerelease") and not include_prerelease:
                 continue
             if matched:
-                # 若同一 Release 存在多个匹配 zip，按名称排序取稳定首个
                 matched_sorted = sorted(matched, key=lambda a: str(a.get("name") or ""))
                 latest_release = rel
                 latest_asset = matched_sorted[0]
                 latest_release_downloads = rel_downloads
 
     if latest_release is None or latest_asset is None:
-        raise SyncError(
-            f"未找到包含匹配资产 ({asset_pattern}) 的已发布 Release"
-        )
+        raise SyncError(f"未找到包含匹配资产 ({asset_pattern}) 的已发布 Release")
 
     return latest_release, latest_asset, total_downloads, latest_release_downloads
 
@@ -450,24 +502,24 @@ class GitHubClient:
         except urllib.error.URLError as exc:
             raise SyncError(f"GitHub API 请求失败 ({url}): {exc}") from exc
 
-    def download_bytes(self, url: str) -> bytes:
+    def download_bytes(self, url: str, max_bytes: int = MAX_TOTAL_EXTRACTED_BYTES) -> bytes:
         req = urllib.request.Request(
             url,
             headers={
                 "User-Agent": USER_AGENT,
-                "Accept": "application/octet-stream",
+                "Accept": "*/*",
             },
         )
         try:
             with urllib.request.urlopen(req, timeout=max(self.timeout, 60)) as resp:
-                data = resp.read(MAX_TOTAL_EXTRACTED_BYTES + 1)
-                if len(data) > MAX_TOTAL_EXTRACTED_BYTES:
-                    raise SyncError("插件 .zip 压缩包体积超出 50 MB 上限")
+                data = resp.read(max_bytes + 1)
+                if len(data) > max_bytes:
+                    raise SyncError(f"下载资源体积超出上限 ({max_bytes} B): {url}")
                 return data
         except urllib.error.HTTPError as exc:
-            raise SyncError(f"下载插件包失败 HTTP {exc.code} ({url})") from exc
+            raise SyncError(f"下载资源失败 HTTP {exc.code} ({url})") from exc
         except urllib.error.URLError as exc:
-            raise SyncError(f"下载插件包网络异常 ({url}): {exc}") from exc
+            raise SyncError(f"下载资源网络异常 ({url}): {exc}") from exc
 
     def url_exists(self, url: str) -> bool:
         """通过 HTTP HEAD 探测远程资源是否存在（2xx 返回 True，404/异常返回 False）。"""
@@ -481,7 +533,6 @@ class GitHubClient:
                 return 200 <= resp.status < 300
         except urllib.error.HTTPError as exc:
             if exc.code == 405:
-                # 某些节点不支持 HEAD 时用 Range GET 探测 1 字节
                 get_req = urllib.request.Request(
                     url,
                     headers={"User-Agent": USER_AGENT, "Range": "bytes=0-0"},
@@ -588,28 +639,30 @@ def validate_registry(registry: Any) -> list[dict[str, Any]]:
     return validated
 
 
-def can_reuse_cached_package(
-    cached: dict[str, Any] | None,
+def can_reuse_cached_state(
+    state_entry: dict[str, Any] | None,
     latest_asset: dict[str, Any],
     force_download: bool,
 ) -> bool:
-    if force_download or not isinstance(cached, dict):
+    if force_download or not isinstance(state_entry, dict):
         return False
-    # 若旧缓存中使用了 Base64 data: 图标，强制刷新一次以自动迁移为 URL 路径
-    cached_icon = str(cached.get("iconUrl") or "")
+    pkg_meta = state_entry.get("pkgMeta")
+    if not isinstance(pkg_meta, dict):
+        return False
+    cached_icon = str(pkg_meta.get("iconUrl") or "")
     if cached_icon.lower().startswith("data:"):
         return False
     asset_id = latest_asset.get("id")
     asset_updated = latest_asset.get("updated_at")
     download_url = latest_asset.get("browser_download_url")
-    sha256 = str(cached.get("sha256") or "")
+    sha256 = str(pkg_meta.get("sha256") or "")
     return (
-        cached.get("assetId") == asset_id
-        and cached.get("assetUpdatedAt") == asset_updated
-        and cached.get("downloadUrl") == download_url
+        state_entry.get("assetId") == asset_id
+        and state_entry.get("assetUpdatedAt") == asset_updated
+        and state_entry.get("downloadUrl") == download_url
         and bool(SHA256_PATTERN.match(sha256))
-        and bool(cached.get("name"))
-        and bool(cached.get("version"))
+        and bool(pkg_meta.get("name"))
+        and bool(pkg_meta.get("version"))
     )
 
 
@@ -626,12 +679,9 @@ def resolve_plugin_icon_url(
     store_repo: str,
     store_branch: str,
     write_assets: bool,
+    optimize_media: bool,
 ) -> tuple[str | None, str | None]:
-    """方案 1 图标解析：优先源仓库 raw URL，若 404 则将包内图标落盘至 assets/icons/<id><ext>。
-
-    返回: (resolved_icon_url, fallback_icon_filename_or_None)
-    """
-    # 1. registry.json 显式指定优先
+    """方案 1 图标解析：优先源仓库 raw URL，若 404 则将包内图标压缩并落盘至 assets/icons/<id><ext>。"""
     if reg_icon_url:
         return (
             resolve_media_url(reg_icon_url, repo, media_ref, field_name="iconUrl"),
@@ -641,51 +691,143 @@ def resolve_plugin_icon_url(
     if not pkg_icon_ref:
         return None, None
 
-    # 2. 已是完整 https:// URL（含缓存复用场景）
     if pkg_icon_ref.lower().startswith("https://"):
         url = resolve_media_url(pkg_icon_ref, repo, media_ref, field_name="iconUrl")
-        # 若复用缓存中的本仓库兜底图标 URL，记录对应文件名避免被误清理
         prefix = f"https://raw.githubusercontent.com/{store_repo}/{store_branch}/assets/icons/"
         if url.startswith(prefix):
             fname = urllib.parse.unquote(url[len(prefix):])
             return url, fname
         return url, None
 
-    # 3. 相对路径：优先探测源插件仓库 raw.githubusercontent.com/{repo}/{ref}/{rel_path}
     candidate_url = build_raw_github_url(repo, media_ref, pkg_icon_ref)
     if client.url_exists(candidate_url):
         return candidate_url, None
 
-    # 4. 源仓库路径不可达（例如构建产物目录与源码目录不一致）-> 兜底提取包内图标落盘到 assets/icons/
     if zip_icon_asset is not None:
         ext, raw_bytes = zip_icon_asset
-        filename = f"{plugin_id}{ext}"
+        out_ext, out_bytes = optimize_fallback_icon(ext, raw_bytes, optimize_media=optimize_media)
+        filename = f"{plugin_id}{out_ext}"
         if write_assets:
             icons_dir.mkdir(parents=True, exist_ok=True)
             target_path = icons_dir / filename
-            if not target_path.exists() or target_path.read_bytes() != raw_bytes:
-                target_path.write_bytes(raw_bytes)
+            if not target_path.exists() or target_path.read_bytes() != out_bytes:
+                target_path.write_bytes(out_bytes)
         fallback_url = build_raw_github_url(
             store_repo, store_branch, f"assets/icons/{filename}"
         )
         return fallback_url, filename
 
-    # 若包内也没有对应文件，仍回退到源仓库候选 URL（客户端加载失败会自动降级为内置图标）
     return candidate_url, None
+
+
+def optimize_screenshots_to_webp(
+    *,
+    plugin_id: str,
+    source_urls: list[str],
+    client: GitHubClient,
+    media_dir: Path,
+    store_repo: str,
+    store_branch: str,
+    prev_media_cache: dict[str, Any],
+    write_assets: bool,
+    optimize_media: bool,
+) -> tuple[list[str], list[str], dict[str, Any], set[str]]:
+    """将预览图自动压缩为 WebP 原图（<=1440px）与缩略图（<=640px）并缓存。
+
+    返回: (screenshots, screenshot_thumbs, new_media_cache, active_media_files)
+    """
+    if not source_urls:
+        return [], [], {}, set()
+
+    if not optimize_media or not HAS_PILLOW or not write_assets:
+        return source_urls, list(source_urls), {}, set()
+
+    plugin_media_dir = media_dir / plugin_id
+    full_urls: list[str] = []
+    thumb_urls: list[str] = []
+    new_cache: dict[str, Any] = {}
+    active_files: set[str] = set()
+
+    for idx, src_url in enumerate(source_urls, start=1):
+        full_name = f"shot-{idx}.webp"
+        thumb_name = f"shot-{idx}-thumb.webp"
+        full_path = plugin_media_dir / full_name
+        thumb_path = plugin_media_dir / thumb_name
+
+        cached_item = prev_media_cache.get(src_url)
+        if (
+            isinstance(cached_item, dict)
+            and cached_item.get("full") == full_name
+            and cached_item.get("thumb") == thumb_name
+            and full_path.exists()
+            and thumb_path.exists()
+        ):
+            full_urls.append(
+                build_raw_github_url(
+                    store_repo, store_branch, f"assets/media/{plugin_id}/{full_name}"
+                )
+            )
+            thumb_urls.append(
+                build_raw_github_url(
+                    store_repo, store_branch, f"assets/media/{plugin_id}/{thumb_name}"
+                )
+            )
+            new_cache[src_url] = {"full": full_name, "thumb": thumb_name}
+            active_files.update({full_name, thumb_name})
+            continue
+
+        try:
+            raw_img = client.download_bytes(src_url, max_bytes=MAX_SCREENSHOT_DOWNLOAD_BYTES)
+            full_webp = encode_webp_resized(
+                raw_img, max_width=SCREENSHOT_FULL_MAX_WIDTH, quality=82
+            )
+            thumb_webp = encode_webp_resized(
+                raw_img, max_width=SCREENSHOT_THUMB_MAX_WIDTH, quality=78
+            )
+            plugin_media_dir.mkdir(parents=True, exist_ok=True)
+            full_path.write_bytes(full_webp)
+            thumb_path.write_bytes(thumb_webp)
+
+            full_urls.append(
+                build_raw_github_url(
+                    store_repo, store_branch, f"assets/media/{plugin_id}/{full_name}"
+                )
+            )
+            thumb_urls.append(
+                build_raw_github_url(
+                    store_repo, store_branch, f"assets/media/{plugin_id}/{thumb_name}"
+                )
+            )
+            new_cache[src_url] = {"full": full_name, "thumb": thumb_name}
+            active_files.update({full_name, thumb_name})
+        except Exception as exc:
+            print(
+                f"[WARN] 预览图 WebP 压缩失败，回退原链接 ({plugin_id} #{idx}): {exc}",
+                file=sys.stderr,
+            )
+            full_urls.append(src_url)
+            thumb_urls.append(src_url)
+
+    return full_urls, thumb_urls, new_cache, active_files
 
 
 def sync_single_plugin(
     reg_item: dict[str, Any],
     client: GitHubClient,
-    cached_entry: dict[str, Any] | None,
+    state_entry: dict[str, Any] | None,
     force_download: bool = False,
     *,
     icons_dir: Path = DEFAULT_ICONS_DIR,
+    media_dir: Path = DEFAULT_MEDIA_DIR,
     store_repo: str = DEFAULT_STORE_REPO,
     store_branch: str = DEFAULT_STORE_BRANCH,
     write_assets: bool = True,
-) -> tuple[dict[str, Any], bool, str | None]:
-    """同步单个插件元数据。返回 (store_entry, downloaded_zip, fallback_icon_filename)。"""
+    optimize_media: bool = True,
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], bool, str | None, set[str]]:
+    """同步单个插件元数据。
+
+    返回: (list_entry, detail_doc, new_state_entry, downloaded_zip, fallback_icon_file, active_media_files)
+    """
     plugin_id: str = reg_item["id"]
     repo: str = reg_item["repo"]
     asset_pattern: str = str(reg_item.get("assetPattern") or "*.zip")
@@ -707,24 +849,10 @@ def sync_single_plugin(
     media_ref = release_tag or str(repo_info.get("default_branch") or "main")
 
     downloaded = False
-    if can_reuse_cached_package(cached_entry, latest_asset, force_download):
-        assert cached_entry is not None
-        pkg_meta = {
-            "name": cached_entry["name"],
-            "version": cached_entry["version"],
-            "description": cached_entry.get("description", ""),
-            "author": cached_entry.get("author", ""),
-            "permissions": cached_entry.get("permissions", []),
-            "cmds": cached_entry.get("cmds", []),
-            "regexCmds": cached_entry.get("regexCmds", []),
-            "iconUrl": cached_entry.get("iconUrl"),
-            "zipIconAsset": None,
-            "screenshots": cached_entry.get("screenshots", []),
-            "highlights": cached_entry.get("highlights", []),
-            "detailDescription": cached_entry.get("detailDescription"),
-            "sha256": cached_entry["sha256"],
-            "size": cached_entry.get("size") or format_size(int(latest_asset.get("size") or 0)),
-        }
+    if can_reuse_cached_state(state_entry, latest_asset, force_download):
+        assert state_entry is not None
+        pkg_meta = dict(state_entry["pkgMeta"])
+        pkg_meta["zipIconAsset"] = None
     else:
         zip_bytes = client.download_bytes(download_url)
         pkg_meta = inspect_plugin_zip(zip_bytes, expected_plugin_id=plugin_id)
@@ -732,10 +860,9 @@ def sync_single_plugin(
 
     repo_html_url = str(repo_info.get("html_url") or f"https://github.com/{repo}")
     default_author = str((repo_info.get("owner") or {}).get("login") or repo.split("/")[0])
-    author = str(reg_item.get("author") or pkg_meta["author"] or default_author).strip()
-    description = pkg_meta["description"] or str(repo_info.get("description") or "").strip()
+    author = str(reg_item.get("author") or pkg_meta.get("author") or default_author).strip()
+    description = pkg_meta.get("description") or str(repo_info.get("description") or "").strip()
 
-    # 图标解析（方案 1）：优先源仓库 raw URL，404 时兜底落盘 assets/icons/<id><ext>
     icon_url, fallback_icon_file = resolve_plugin_icon_url(
         plugin_id=plugin_id,
         repo=repo,
@@ -748,17 +875,35 @@ def sync_single_plugin(
         store_repo=store_repo,
         store_branch=store_branch,
         write_assets=write_assets,
+        optimize_media=optimize_media,
     )
 
-    # 预览图解析：registry.screenshots 优先，其次 manifest.screenshots / previews
     raw_screenshots = (
         reg_item["screenshots"]
         if isinstance(reg_item.get("screenshots"), list)
         else pkg_meta.get("screenshots") or []
     )
-    screenshots = resolve_screenshots_list(raw_screenshots, repo, media_ref)
+    source_screenshots = resolve_screenshots_list(raw_screenshots, repo, media_ref)
 
-    # 核心亮点：registry.highlights 优先，其次 manifest.highlights
+    prev_media_cache = (
+        state_entry.get("mediaCache")
+        if isinstance(state_entry, dict) and isinstance(state_entry.get("mediaCache"), dict)
+        else {}
+    )
+    screenshots, screenshot_thumbs, new_media_cache, active_media_files = (
+        optimize_screenshots_to_webp(
+            plugin_id=plugin_id,
+            source_urls=source_screenshots,
+            client=client,
+            media_dir=media_dir,
+            store_repo=store_repo,
+            store_branch=store_branch,
+            prev_media_cache=prev_media_cache,
+            write_assets=write_assets,
+            optimize_media=optimize_media,
+        )
+    )
+
     raw_highlights = (
         reg_item["highlights"]
         if isinstance(reg_item.get("highlights"), list)
@@ -766,13 +911,19 @@ def sync_single_plugin(
     )
     highlights = dedup_preserve_order(raw_highlights, limit=MAX_HIGHLIGHTS)
 
-    # 富文本/多行功能介绍：registry.detailDescription 优先，其次 manifest.detailDescription
     raw_detail = reg_item.get("detailDescription") or pkg_meta.get("detailDescription")
     detail_description = (
         str(raw_detail).strip() if isinstance(raw_detail, str) and raw_detail.strip() else None
     )
 
-    entry: dict[str, Any] = {
+    detail_path = f"details/{plugin_id}.json"
+    detail_url = build_raw_github_url(store_repo, store_branch, detail_path)
+    published_at = latest_release.get("published_at") or latest_release.get("created_at")
+    homepage = str(reg_item.get("homepage") or repo_info.get("homepage") or repo_html_url)
+    release_url = str(latest_release.get("html_url") or repo_html_url)
+
+    # 列表页轻量条目（不含重型 Markdown/截图数组与内部缓存字段）
+    list_entry: dict[str, Any] = {
         "id": plugin_id,
         "name": pkg_meta["name"],
         "version": pkg_meta["version"],
@@ -780,35 +931,72 @@ def sync_single_plugin(
         "author": author,
         "downloadUrl": download_url,
         "sha256": pkg_meta["sha256"],
-        "permissions": pkg_meta["permissions"],
-        "size": pkg_meta["size"],
-        "cmds": pkg_meta["cmds"],
-        "regexCmds": pkg_meta["regexCmds"],
+        "permissions": pkg_meta.get("permissions", []),
+        "size": pkg_meta.get("size") or format_size(int(latest_asset.get("size") or 0)),
+        "cmds": pkg_meta.get("cmds", []),
+        "regexCmds": pkg_meta.get("regexCmds", []),
         "repo": repo,
         "repoUrl": repo_html_url,
-        "homepage": str(reg_item.get("homepage") or repo_info.get("homepage") or repo_html_url),
+        "homepage": homepage,
         "releaseTag": release_tag,
-        "releaseUrl": str(latest_release.get("html_url") or repo_html_url),
-        "publishedAt": latest_release.get("published_at") or latest_release.get("created_at"),
+        "releaseUrl": release_url,
+        "publishedAt": published_at,
         "downloads": total_downloads,
         "latestReleaseDownloads": latest_downloads,
         "stars": int(repo_info.get("stargazers_count") or 0),
+        "detailPath": detail_path,
+        "detailUrl": detail_url,
+    }
+    if reg_item.get("category"):
+        list_entry["category"] = reg_item["category"]
+    if icon_url:
+        list_entry["iconUrl"] = icon_url
+
+    # 按需懒加载的插件详情文档（details/<id>.json）
+    detail_doc: dict[str, Any] = {
+        "id": plugin_id,
+        "version": pkg_meta["version"],
+        "releaseTag": release_tag,
+        "releaseUrl": release_url,
+        "publishedAt": published_at,
+        "repo": repo,
+        "repoUrl": repo_html_url,
+        "homepage": homepage,
+    }
+    if detail_description:
+        detail_doc["detailDescription"] = detail_description
+    if highlights:
+        detail_doc["highlights"] = highlights
+    if screenshots:
+        detail_doc["screenshots"] = screenshots
+        detail_doc["screenshotThumbs"] = screenshot_thumbs
+
+    # 供下次定时同步复用的内部缓存状态（存入 .sync-state.json）
+    persisted_pkg_meta = {
+        "name": pkg_meta["name"],
+        "version": pkg_meta["version"],
+        "description": pkg_meta.get("description", ""),
+        "author": pkg_meta.get("author", ""),
+        "permissions": pkg_meta.get("permissions", []),
+        "cmds": pkg_meta.get("cmds", []),
+        "regexCmds": pkg_meta.get("regexCmds", []),
+        "iconUrl": icon_url if (not reg_item.get("iconUrl") and icon_url) else pkg_meta.get("iconUrl"),
+        "screenshots": pkg_meta.get("screenshots", []),
+        "highlights": pkg_meta.get("highlights", []),
+        "detailDescription": pkg_meta.get("detailDescription"),
+        "sha256": pkg_meta["sha256"],
+        "size": list_entry["size"],
+    }
+    new_state_entry: dict[str, Any] = {
         "assetId": latest_asset.get("id"),
         "assetUpdatedAt": latest_asset.get("updated_at"),
+        "downloadUrl": download_url,
+        "releaseTag": release_tag,
+        "pkgMeta": persisted_pkg_meta,
+        "mediaCache": new_media_cache,
     }
 
-    if reg_item.get("category"):
-        entry["category"] = reg_item["category"]
-    if icon_url:
-        entry["iconUrl"] = icon_url
-    if screenshots:
-        entry["screenshots"] = screenshots
-    if highlights:
-        entry["highlights"] = highlights
-    if detail_description:
-        entry["detailDescription"] = detail_description
-
-    return entry, downloaded, fallback_icon_file
+    return list_entry, detail_doc, new_state_entry, downloaded, fallback_icon_file, active_media_files
 
 
 def cleanup_unused_fallback_icons(icons_dir: Path, active_files: set[str]) -> None:
@@ -817,6 +1005,30 @@ def cleanup_unused_fallback_icons(icons_dir: Path, active_files: set[str]) -> No
     for p in icons_dir.iterdir():
         if p.is_file() and p.name not in active_files:
             p.unlink()
+
+
+def cleanup_unused_details(details_dir: Path, active_ids: set[str]) -> None:
+    if not details_dir.is_dir():
+        return
+    expected = {f"{pid}.json" for pid in active_ids}
+    for p in details_dir.iterdir():
+        if p.is_file() and p.suffix == ".json" and p.name not in expected:
+            p.unlink()
+
+
+def cleanup_unused_media(media_dir: Path, active_media_by_id: dict[str, set[str]]) -> None:
+    if not media_dir.is_dir():
+        return
+    for sub in media_dir.iterdir():
+        if not sub.is_dir():
+            continue
+        keep = active_media_by_id.get(sub.name)
+        if not keep:
+            shutil.rmtree(sub)
+            continue
+        for f in sub.iterdir():
+            if f.is_file() and f.name not in keep:
+                f.unlink()
 
 
 def load_existing_store(store_path: Path) -> tuple[dict[str, Any] | None, dict[str, dict[str, Any]]]:
@@ -835,6 +1047,17 @@ def load_existing_store(store_path: Path) -> tuple[dict[str, Any] | None, dict[s
         return None, {}
 
 
+def load_sync_state(state_path: Path) -> dict[str, dict[str, Any]]:
+    if not state_path.exists():
+        return {}
+    try:
+        doc = json.loads(state_path.read_text(encoding="utf-8"))
+        plugins = doc.get("plugins") if isinstance(doc, dict) else {}
+        return plugins if isinstance(plugins, dict) else {}
+    except Exception:
+        return {}
+
+
 def store_payload_changed(old_doc: dict[str, Any] | None, new_doc: dict[str, Any]) -> bool:
     if not isinstance(old_doc, dict):
         return True
@@ -845,6 +1068,7 @@ def store_payload_changed(old_doc: dict[str, Any] | None, new_doc: dict[str, Any
 def write_step_summary(
     summary_path: Path,
     entries: list[dict[str, Any]],
+    details_by_id: dict[str, dict[str, Any]],
     total_downloads: int,
     warnings: list[str],
     downloaded_ids: list[str],
@@ -855,6 +1079,7 @@ def write_step_summary(
         f"- 收录插件数：**{len(entries)}**",
         f"- 历史累计总下载量：**{total_downloads:,}**",
         f"- 本次新拉取并校验包：{', '.join(f'`{i}`' for i in downloaded_ids) if downloaded_ids else '无（全部命中缓存）'}",
+        f"- WebP 媒体优化：{'已启用 (Pillow)' if HAS_PILLOW else '未启用（未安装 Pillow）'}",
         "",
     ]
     if entries:
@@ -866,7 +1091,8 @@ def write_step_summary(
         )
         for p in entries:
             has_icon = "✅" if p.get("iconUrl") else "—"
-            shot_cnt = len(p.get("screenshots") or [])
+            detail = details_by_id.get(p["id"], {})
+            shot_cnt = len(detail.get("screenshots") or [])
             lines.append(
                 f"| `{p['id']}` | {p['name']} | `{p['version']}` | {p.get('downloads', 0):,} | {has_icon} | {shot_cnt} | [{p['repo']}]({p['repoUrl']}) |"
             )
@@ -883,17 +1109,26 @@ def write_step_summary(
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="从独立 GitHub 插件仓库聚合 Lukit store.json 元数据与总下载量"
+        description="从独立 GitHub 插件仓库聚合 Lukit store.json、store.min.json、details/*.json 与优化媒体资源"
     )
     parser.add_argument("--registry", type=Path, default=DEFAULT_REGISTRY_PATH)
     parser.add_argument("--output", type=Path, default=DEFAULT_STORE_PATH)
+    parser.add_argument("--min-output", type=Path, default=DEFAULT_STORE_MIN_PATH)
+    parser.add_argument("--state-file", type=Path, default=DEFAULT_STATE_PATH)
+    parser.add_argument("--details-dir", type=Path, default=DEFAULT_DETAILS_DIR)
     parser.add_argument("--icons-dir", type=Path, default=DEFAULT_ICONS_DIR)
+    parser.add_argument("--media-dir", type=Path, default=DEFAULT_MEDIA_DIR)
     parser.add_argument("--store-repo", default=DEFAULT_STORE_REPO)
     parser.add_argument("--store-branch", default=DEFAULT_STORE_BRANCH)
     parser.add_argument(
+        "--no-optimize-media",
+        action="store_true",
+        help="禁用预览图与兜底图标的 WebP 压缩（保留原始链接）",
+    )
+    parser.add_argument(
         "--validate-only",
         action="store_true",
-        help="仅校验 registry.json 与远程插件包，不写入 store.json 或 assets/icons",
+        help="仅校验 registry.json 与远程插件包，不写入任何产物文件",
     )
     parser.add_argument(
         "--strict",
@@ -922,67 +1157,117 @@ def main() -> int:
         print(f"[ERROR] registry 校验失败: {exc}", file=sys.stderr)
         return 1
 
-    old_doc, cached_by_id = load_existing_store(args.output)
+    old_doc, old_store_by_id = load_existing_store(args.output)
+    sync_state = load_sync_state(args.state_file)
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     client = GitHubClient(token=token)
 
     entries: list[dict[str, Any]] = []
+    details_by_id: dict[str, dict[str, Any]] = {}
+    new_state_plugins: dict[str, dict[str, Any]] = {}
     warnings: list[str] = []
     downloaded_ids: list[str] = []
     active_fallback_icons: set[str] = set()
+    active_media_by_id: dict[str, set[str]] = {}
     has_failure = False
+    optimize_media = not args.no_optimize_media
 
     for reg_item in sorted(reg_plugins, key=lambda x: x["id"]):
         plugin_id = reg_item["id"]
-        cached = cached_by_id.get(plugin_id)
+        state_entry = sync_state.get(plugin_id)
         try:
-            entry, downloaded, fallback_icon = sync_single_plugin(
+            (
+                list_entry,
+                detail_doc,
+                new_state_entry,
+                downloaded,
+                fallback_icon,
+                active_media,
+            ) = sync_single_plugin(
                 reg_item,
                 client=client,
-                cached_entry=cached,
+                state_entry=state_entry,
                 force_download=args.force_download or args.validate_only,
                 icons_dir=args.icons_dir,
+                media_dir=args.media_dir,
                 store_repo=args.store_repo,
                 store_branch=args.store_branch,
                 write_assets=not args.validate_only,
+                optimize_media=optimize_media,
             )
-            entries.append(entry)
+            entries.append(list_entry)
+            details_by_id[plugin_id] = detail_doc
+            new_state_plugins[plugin_id] = new_state_entry
             if fallback_icon:
                 active_fallback_icons.add(fallback_icon)
+            if active_media:
+                active_media_by_id[plugin_id] = active_media
             if downloaded:
                 downloaded_ids.append(plugin_id)
             mode_label = "downloaded+verified" if downloaded else "cached"
             print(
-                f"[OK] {plugin_id}@{entry['version']} "
-                f"downloads={entry['downloads']} "
-                f"icon={'fallback' if fallback_icon else ('remote' if entry.get('iconUrl') else 'none')} "
-                f"screenshots={len(entry.get('screenshots') or [])} ({mode_label})"
+                f"[OK] {plugin_id}@{list_entry['version']} "
+                f"downloads={list_entry['downloads']} "
+                f"icon={'fallback' if fallback_icon else ('remote' if list_entry.get('iconUrl') else 'none')} "
+                f"screenshots={len(detail_doc.get('screenshots') or [])} ({mode_label})"
             )
         except Exception as exc:
             has_failure = True
             msg = f"{plugin_id} ({reg_item['repo']}): {exc}"
             print(f"[WARN] 同步失败 -> {msg}", file=sys.stderr)
             warnings.append(msg)
-            if not args.strict and cached is not None:
-                entries.append(cached)
-                cached_url = str(cached.get("iconUrl") or "")
+            old_entry = old_store_by_id.get(plugin_id)
+            if not args.strict and old_entry is not None:
+                entries.append(old_entry)
+                if state_entry is not None:
+                    new_state_plugins[plugin_id] = state_entry
+                cached_url = str(old_entry.get("iconUrl") or "")
                 prefix = f"https://raw.githubusercontent.com/{args.store_repo}/{args.store_branch}/assets/icons/"
                 if cached_url.startswith(prefix):
                     active_fallback_icons.add(urllib.parse.unquote(cached_url[len(prefix):]))
+                if isinstance(state_entry, dict) and isinstance(state_entry.get("mediaCache"), dict):
+                    keep_files: set[str] = set()
+                    for item in state_entry["mediaCache"].values():
+                        if isinstance(item, dict):
+                            if item.get("full"):
+                                keep_files.add(str(item["full"]))
+                            if item.get("thumb"):
+                                keep_files.add(str(item["thumb"]))
+                    if keep_files:
+                        active_media_by_id[plugin_id] = keep_files
                 print(f"[INFO] 保留 {plugin_id} 的上次缓存条目", file=sys.stderr)
 
     if has_failure and args.strict:
         return 1
 
+    active_ids = {e["id"] for e in entries}
+
     if not args.validate_only:
         cleanup_unused_fallback_icons(args.icons_dir, active_fallback_icons)
+        cleanup_unused_details(args.details_dir, active_ids)
+        cleanup_unused_media(args.media_dir, active_media_by_id)
+
+        # 写入按插件拆分的详情文件（details/<id>.json，紧凑 JSON）
+        if details_by_id:
+            args.details_dir.mkdir(parents=True, exist_ok=True)
+            for pid, detail_doc in sorted(details_by_id.items()):
+                detail_file = args.details_dir / f"{pid}.json"
+                serialized = json.dumps(detail_doc, ensure_ascii=False, separators=(",", ":")) + "\n"
+                if not detail_file.exists() or detail_file.read_text(encoding="utf-8") != serialized:
+                    detail_file.write_text(serialized, encoding="utf-8")
+
+        # 写入内部同步状态（.sync-state.json）
+        state_doc = {"version": 1, "plugins": new_state_plugins}
+        state_serialized = json.dumps(state_doc, ensure_ascii=False, indent=2) + "\n"
+        if not args.state_file.exists() or args.state_file.read_text(encoding="utf-8") != state_serialized:
+            args.state_file.write_text(state_serialized, encoding="utf-8")
 
     total_downloads = sum(int(e.get("downloads") or 0) for e in entries)
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     new_doc: dict[str, Any] = {
         "name": str(registry_doc["name"]).strip(),
-        "schemaVersion": 2,
+        "schemaVersion": 3,
         "updatedAt": now_iso,
         "pluginCount": len(entries),
         "totalDownloads": total_downloads,
@@ -990,16 +1275,25 @@ def main() -> int:
     }
 
     if not store_payload_changed(old_doc, new_doc):
-        # 内容未变化时保留原有 updatedAt，避免产生无意义 commit
         new_doc["updatedAt"] = old_doc.get("updatedAt") if isinstance(old_doc, dict) else None
+        if not args.validate_only and not args.min_output.exists():
+            args.min_output.write_text(
+                json.dumps(new_doc, ensure_ascii=False, separators=(",", ":")) + "\n",
+                encoding="utf-8",
+            )
         print("[INFO] 插件元数据与下载量无变化，跳过更新时间戳。")
     elif not args.validate_only:
         args.output.write_text(
             json.dumps(new_doc, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
+        args.min_output.write_text(
+            json.dumps(new_doc, ensure_ascii=False, separators=(",", ":")) + "\n",
+            encoding="utf-8",
+        )
         print(
-            f"[DONE] 已写入 {args.output}：共 {len(entries)} 个插件，总下载量 {total_downloads}"
+            f"[DONE] 已写入 {args.output} / {args.min_output} 与 {len(details_by_id)} 份详情："
+            f"共 {len(entries)} 个插件，总下载量 {total_downloads}"
         )
     else:
         print(
@@ -1010,6 +1304,7 @@ def main() -> int:
         write_step_summary(
             args.summary_file,
             entries=entries,
+            details_by_id=details_by_id,
             total_downloads=total_downloads,
             warnings=warnings,
             downloaded_ids=downloaded_ids,

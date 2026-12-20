@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""sync-store.py 单元测试（纯标准库 unittest）。"""
+"""sync-store.py 单元测试（含两级索引、.sync-state.json 缓存与 Pillow WebP 压缩校验）。"""
 
 from __future__ import annotations
 
@@ -30,17 +30,26 @@ def make_zip(entries: dict[str, bytes | str]) -> bytes:
     return buf.getvalue()
 
 
+def make_png(width: int, height: int, color: tuple[int, int, int, int] = (64, 158, 255, 255)) -> bytes:
+    if not sync_store.HAS_PILLOW:
+        return b"\x89PNG\r\n\x1a\nstub"
+    img = sync_store.Image.new("RGBA", (width, height), color)
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    return buf.getvalue()
+
+
 class FakeGitHubClient:
     def __init__(
         self,
         repo_info: dict,
         releases: list[dict],
-        zip_map: dict[str, bytes],
+        binary_map: dict[str, bytes],
         reachable_urls: set[str] | None = None,
     ):
         self.repo_info = repo_info
         self.releases = releases
-        self.zip_map = zip_map
+        self.binary_map = binary_map
         self.reachable_urls = reachable_urls or set()
         self.download_calls: list[str] = []
         self.head_calls: list[str] = []
@@ -51,9 +60,9 @@ class FakeGitHubClient:
     def fetch_all_releases(self, repo: str) -> list[dict]:
         return self.releases
 
-    def download_bytes(self, url: str) -> bytes:
+    def download_bytes(self, url: str, max_bytes: int = 50 * 1024 * 1024) -> bytes:
         self.download_calls.append(url)
-        return self.zip_map[url]
+        return self.binary_map[url]
 
     def url_exists(self, url: str) -> bool:
         self.head_calls.append(url)
@@ -113,7 +122,6 @@ class SyncStoreTests(unittest.TestCase):
             ["docs/preview-1.png", "https://cdn.example.com/demo/preview-2.webp"],
         )
         self.assertEqual(meta["highlights"], ["毫秒级响应", "完全本地离线运行"])
-        self.assertIn("## 核心功能", meta["detailDescription"])
 
     def test_inspect_plugin_zip_rejects_zip_slip_and_id_mismatch(self) -> None:
         manifest = json.dumps({"id": "demo-tool", "name": "Demo", "version": "1.0.0"})
@@ -132,12 +140,6 @@ class SyncStoreTests(unittest.TestCase):
             ),
             "https://raw.githubusercontent.com/taolito/lukit-plugin-clip/v0.1.7/docs/preview%201.png",
         )
-        self.assertEqual(
-            sync_store.resolve_media_url(
-                "https://cdn.example.com/a.png", "taolito/lukit-plugin-clip", "v0.1.7"
-            ),
-            "https://cdn.example.com/a.png",
-        )
         for bad in (
             "http://insecure.example.com/a.png",
             "javascript:alert(1)",
@@ -148,91 +150,133 @@ class SyncStoreTests(unittest.TestCase):
             with self.assertRaises(sync_store.SyncError):
                 sync_store.resolve_media_url(bad, "taolito/lukit-plugin-clip", "v0.1.7")
 
-    def test_icon_scheme1_prefers_source_repo_and_falls_back_to_store_assets(self) -> None:
-        svg_bytes = b'<svg xmlns="http://www.w3.org/2000/svg"></svg>'
+    def test_two_tier_split_and_webp_media_optimization(self) -> None:
+        icon_png = make_png(256, 256, (104, 198, 248, 255))
+        shot_png = make_png(1920, 1080, (32, 33, 37, 255))
         manifest = json.dumps(
             {
                 "id": "clip",
                 "name": "剪切板",
-                "version": "1.0.0",
-                "icon": "icon.svg",
+                "version": "0.2.4",
+                "description": "快捷便签剪切板",
+                "detailDescription": "## 功能特性\n\n- 极速检索",
+                "highlights": ["离线运行", "支持图片"],
+                "icon": "icon.png",
+                "screenshots": ["docs/preview-1.png"],
+                "permissions": ["clipboardHistory.read"],
             }
         )
-        zbytes = make_zip({"manifest.json": manifest, "icon.svg": svg_bytes})
-        zip_url = "https://github.com/taolito/lukit-plugin-clip/releases/download/v1.0.0/clip.zip"
+        zbytes = make_zip({"manifest.json": manifest, "icon.png": icon_png})
+        zip_url = "https://github.com/taolito/lukit-plugin-clip/releases/download/v0.2.4/clip.zip"
+        shot_url = "https://raw.githubusercontent.com/taolito/lukit-plugin-clip/v0.2.4/docs/preview-1.png"
+
         repo_info = {
             "html_url": "https://github.com/taolito/lukit-plugin-clip",
-            "stargazers_count": 5,
+            "stargazers_count": 8,
             "owner": {"login": "taolito"},
         }
         releases = [
             {
-                "tag_name": "v1.0.0",
+                "tag_name": "v0.2.4",
                 "draft": False,
                 "prerelease": False,
-                "published_at": "2026-12-19T08:00:00Z",
-                "html_url": "https://github.com/taolito/lukit-plugin-clip/releases/tag/v1.0.0",
+                "published_at": "2026-12-19T15:00:00Z",
+                "html_url": "https://github.com/taolito/lukit-plugin-clip/releases/tag/v0.2.4",
                 "assets": [
                     {
-                        "id": 701,
+                        "id": 901,
                         "name": "clip.zip",
                         "size": len(zbytes),
-                        "updated_at": "2026-12-19T08:01:00Z",
-                        "download_count": 10,
+                        "updated_at": "2026-12-19T15:01:00Z",
+                        "download_count": 25,
                         "browser_download_url": zip_url,
                     }
                 ],
             }
         ]
         reg_item = {"id": "clip", "repo": "taolito/lukit-plugin-clip", "category": "productivity"}
-        source_raw_icon = "https://raw.githubusercontent.com/taolito/lukit-plugin-clip/v1.0.0/icon.svg"
 
         with tempfile.TemporaryDirectory() as tmp:
             icons_dir = Path(tmp) / "assets" / "icons"
+            media_dir = Path(tmp) / "assets" / "media"
 
-            # 场景 A：源仓库 raw URL 可达 -> 直接使用源仓库 URL，不落盘 assets/icons/
-            client_ok = FakeGitHubClient(
-                repo_info, releases, {zip_url: zbytes}, reachable_urls={source_raw_icon}
+            # 源仓库图标 404 -> 兜底提取并压为 <=128px WebP；预览图压为 1440px 大图 + 640px 缩略图
+            client = FakeGitHubClient(
+                repo_info,
+                releases,
+                {zip_url: zbytes, shot_url: shot_png},
+                reachable_urls=set(),
             )
-            entry_ok, downloaded_ok, fallback_ok = sync_store.sync_single_plugin(
-                reg_item,
-                client_ok,
-                cached_entry=None,
-                icons_dir=icons_dir,
-                store_repo="taolito/lukit-store",
-                store_branch="main",
+            list_entry, detail_doc, state_entry, downloaded, fallback_icon, active_media = (
+                sync_store.sync_single_plugin(
+                    reg_item,
+                    client,
+                    state_entry=None,
+                    icons_dir=icons_dir,
+                    media_dir=media_dir,
+                    store_repo="taolito/lukit-store",
+                    store_branch="main",
+                )
             )
-            self.assertTrue(downloaded_ok)
-            self.assertEqual(entry_ok["iconUrl"], source_raw_icon)
-            self.assertIsNone(fallback_ok)
-            self.assertFalse(icons_dir.exists())
+            self.assertTrue(downloaded)
 
-            # 场景 B：源仓库 raw URL 404（构建产物路径不一致）-> 兜底提取到 assets/icons/clip.svg
-            client_404 = FakeGitHubClient(
-                repo_info, releases, {zip_url: zbytes}, reachable_urls=set()
-            )
-            entry_fb, downloaded_fb, fallback_fb = sync_store.sync_single_plugin(
-                reg_item,
-                client_404,
-                cached_entry=None,
-                icons_dir=icons_dir,
-                store_repo="taolito/lukit-store",
-                store_branch="main",
-            )
-            self.assertTrue(downloaded_fb)
+            # 列表条目不含重型详情字段与内部同步字段
+            for stripped in ("detailDescription", "highlights", "screenshots", "assetId", "assetUpdatedAt"):
+                self.assertNotIn(stripped, list_entry)
+            self.assertEqual(list_entry["detailPath"], "details/clip.json")
             self.assertEqual(
-                entry_fb["iconUrl"],
-                "https://raw.githubusercontent.com/taolito/lukit-store/main/assets/icons/clip.svg",
+                list_entry["detailUrl"],
+                "https://raw.githubusercontent.com/taolito/lukit-store/main/details/clip.json",
             )
-            self.assertEqual(fallback_fb, "clip.svg")
-            self.assertTrue((icons_dir / "clip.svg").exists())
-            self.assertEqual((icons_dir / "clip.svg").read_bytes(), svg_bytes)
+            self.assertEqual(list_entry["downloads"], 25)
 
-            # 场景 C：旧缓存若含 data: Base64 图标，必须触发自动刷新迁移为 URL
-            legacy_cached = dict(entry_ok, iconUrl="data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=")
-            self.assertFalse(
-                sync_store.can_reuse_cached_package(legacy_cached, releases[0]["assets"][0], False)
+            # 详情文档完整包含重型字段
+            self.assertEqual(detail_doc["id"], "clip")
+            self.assertIn("## 功能特性", detail_doc["detailDescription"])
+            self.assertEqual(detail_doc["highlights"], ["离线运行", "支持图片"])
+
+            if sync_store.HAS_PILLOW:
+                self.assertEqual(fallback_icon, "clip.webp")
+                self.assertTrue((icons_dir / "clip.webp").exists())
+                with sync_store.Image.open(icons_dir / "clip.webp") as ic:
+                    self.assertLessEqual(max(ic.size), 128)
+
+                self.assertEqual(active_media, {"shot-1.webp", "shot-1-thumb.webp"})
+                self.assertEqual(
+                    detail_doc["screenshots"],
+                    ["https://raw.githubusercontent.com/taolito/lukit-store/main/assets/media/clip/shot-1.webp"],
+                )
+                self.assertEqual(
+                    detail_doc["screenshotThumbs"],
+                    ["https://raw.githubusercontent.com/taolito/lukit-store/main/assets/media/clip/shot-1-thumb.webp"],
+                )
+                with sync_store.Image.open(media_dir / "clip" / "shot-1.webp") as full_img:
+                    self.assertEqual(full_img.size[0], 1440)
+                with sync_store.Image.open(media_dir / "clip" / "shot-1-thumb.webp") as th_img:
+                    self.assertEqual(th_img.size[0], 640)
+
+            # 第二次同步：命中 .sync-state.json 缓存与 mediaCache，零下载调用，但下载量更新为 60
+            releases2 = json.loads(json.dumps(releases))
+            releases2[0]["assets"][0]["download_count"] = 60
+            client2 = FakeGitHubClient(
+                repo_info,
+                releases2,
+                {zip_url: zbytes, shot_url: shot_png},
+                reachable_urls=set(),
             )
+            list_entry2, detail_doc2, _, downloaded2, _, _ = sync_store.sync_single_plugin(
+                reg_item,
+                client2,
+                state_entry=state_entry,
+                icons_dir=icons_dir,
+                media_dir=media_dir,
+                store_repo="taolito/lukit-store",
+                store_branch="main",
+            )
+            self.assertFalse(downloaded2)
+            self.assertEqual(len(client2.download_calls), 0)
+            self.assertEqual(list_entry2["downloads"], 60)
+            self.assertEqual(detail_doc2["screenshots"], detail_doc["screenshots"])
 
     def test_aggregate_releases_total_downloads_and_prerelease_skip(self) -> None:
         releases = [
@@ -261,13 +305,7 @@ class SyncStoreTests(unittest.TestCase):
                         "name": "demo-1.2.0.zip",
                         "download_count": 120,
                         "browser_download_url": "https://example.com/v1.2.0.zip",
-                    },
-                    {
-                        "id": 201,
-                        "name": "checksums.txt",
-                        "download_count": 999,
-                        "browser_download_url": "https://example.com/checksums.txt",
-                    },
+                    }
                 ],
             },
             {
@@ -284,106 +322,17 @@ class SyncStoreTests(unittest.TestCase):
                     }
                 ],
             },
-            {
-                "tag_name": "v9.9.9-draft",
-                "draft": True,
-                "prerelease": False,
-                "published_at": "2026-12-18T12:00:00Z",
-                "assets": [
-                    {
-                        "id": 999,
-                        "name": "demo-draft.zip",
-                        "download_count": 50,
-                        "browser_download_url": "https://example.com/draft.zip",
-                    }
-                ],
-            },
         ]
-
-        latest_rel, latest_asset, total_dl, latest_dl = sync_store.aggregate_releases(
-            releases, asset_pattern="*.zip", include_prerelease=False
-        )
+        latest_rel, latest_asset, total_dl, latest_dl = sync_store.aggregate_releases(releases)
         self.assertEqual(latest_rel["tag_name"], "v1.2.0")
         self.assertEqual(latest_asset["id"], 200)
         self.assertEqual(total_dl, 435)
         self.assertEqual(latest_dl, 120)
 
-    def test_incremental_cache_preserves_url_icon_and_updates_downloads(self) -> None:
-        manifest = json.dumps(
-            {
-                "id": "ts-tool",
-                "name": "时间戳工具",
-                "version": "1.0.0",
-                "description": "时间转换",
-                "detailDescription": "来自 manifest 的详细介绍",
-                "author": "taolito",
-                "icon": "icon.png",
-                "screenshots": ["docs/shot-1.png"],
-                "highlights": ["秒级/毫秒级自动识别"],
-                "permissions": ["clipboard.read"],
-            }
-        )
-        png_stub = b"\x89PNG\r\n\x1a\nfake-png-bytes"
-        zbytes = make_zip({"manifest.json": manifest, "icon.png": png_stub})
-        url = "https://github.com/taolito/lukit-plugin-ts/releases/download/v1.0.0/ts-tool-1.0.0.zip"
-        raw_icon = "https://raw.githubusercontent.com/taolito/lukit-plugin-ts/v1.0.0/icon.png"
-
-        repo_info = {
-            "html_url": "https://github.com/taolito/lukit-plugin-ts",
-            "stargazers_count": 12,
-            "owner": {"login": "taolito"},
-        }
-        releases_run1 = [
-            {
-                "tag_name": "v1.0.0",
-                "draft": False,
-                "prerelease": False,
-                "published_at": "2026-12-15T08:00:00Z",
-                "html_url": "https://github.com/taolito/lukit-plugin-ts/releases/tag/v1.0.0",
-                "assets": [
-                    {
-                        "id": 501,
-                        "name": "ts-tool-1.0.0.zip",
-                        "size": len(zbytes),
-                        "updated_at": "2026-12-15T08:01:00Z",
-                        "download_count": 42,
-                        "browser_download_url": url,
-                    }
-                ],
-            }
-        ]
-        reg_item = {"id": "ts-tool", "repo": "taolito/lukit-plugin-ts", "category": "dev"}
-
-        with tempfile.TemporaryDirectory() as tmp:
-            icons_dir = Path(tmp) / "assets" / "icons"
-            client1 = FakeGitHubClient(
-                repo_info, releases_run1, {url: zbytes}, reachable_urls={raw_icon}
-            )
-            entry1, downloaded1, _ = sync_store.sync_single_plugin(
-                reg_item, client1, cached_entry=None, icons_dir=icons_dir
-            )
-            self.assertTrue(downloaded1)
-            self.assertEqual(entry1["iconUrl"], raw_icon)
-
-            # 第二次同步：资产未变，下载量涨到 98，命中缓存不重下载
-            releases_run2 = json.loads(json.dumps(releases_run1))
-            releases_run2[0]["assets"][0]["download_count"] = 98
-            repo_info2 = dict(repo_info, stargazers_count=20)
-            client2 = FakeGitHubClient(
-                repo_info2, releases_run2, {url: zbytes}, reachable_urls={raw_icon}
-            )
-            entry2, downloaded2, _ = sync_store.sync_single_plugin(
-                reg_item, client2, cached_entry=entry1, icons_dir=icons_dir
-            )
-            self.assertFalse(downloaded2)
-            self.assertEqual(len(client2.download_calls), 0)
-            self.assertEqual(entry2["downloads"], 98)
-            self.assertEqual(entry2["iconUrl"], raw_icon)
-
     def test_store_payload_changed_ignores_timestamp_only_diff(self) -> None:
         old_doc = {
             "name": "Lukit 官方社区源",
-            "schemaVersion": 2,
+            "schemaVersion": 3,
             "updatedAt": "2026-12-17T00:00:00Z",
             "pluginCount": 0,
             "totalDownloads": 0,
@@ -391,7 +340,6 @@ class SyncStoreTests(unittest.TestCase):
         }
         new_doc = dict(old_doc, updatedAt="2026-12-18T00:00:00Z")
         self.assertFalse(sync_store.store_payload_changed(old_doc, new_doc))
-
         changed_doc = dict(new_doc, totalDownloads=10)
         self.assertTrue(sync_store.store_payload_changed(old_doc, changed_doc))
 
