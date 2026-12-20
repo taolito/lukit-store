@@ -19,6 +19,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: sync-lukit-store
@@ -27,6 +29,8 @@ concurrency:
 jobs:
   sync-metadata:
     runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -36,10 +40,13 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install Pillow for WebP media optimization
+        run: python3 -m pip install --quiet Pillow
+
       - name: Run unit tests
         run: python3 -m unittest discover -s tests -v
 
-      - name: Sync plugin metadata and download counts
+      - name: Sync plugin metadata, details, media, and download counts
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -49,17 +56,31 @@ jobs:
           fi
           python3 scripts/sync-store.py $ARGS
 
-      - name: Commit updated store.json and fallback icons
+      - name: Commit updated store artifacts
+        id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add store.json
-          if [ -d assets/icons ] || [ -n "$(git ls-files assets/icons)" ]; then
-            git add -A assets/icons
-          fi
+          git add store.json store.min.json .sync-state.json
+          for dir in details assets/icons assets/media; do
+            if [ -d "$dir" ] || [ -n "$(git ls-files "$dir")" ]; then
+              git add -A "$dir"
+            fi
+          done
           if ! git diff --cached --quiet; then
-            git commit -m "chore(store): sync plugin metadata and download stats [skip ci]"
+            git commit -m "chore(store): sync plugin metadata, details, and media [skip ci]"
             git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
           else
-            echo "No changes in store.json or assets/icons, skipping commit."
+            echo "No changes in store artifacts, skipping commit."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
           fi
+
+  deploy-pages:
+    needs: sync-metadata
+    if: needs.sync-metadata.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+    uses: ./.github/workflows/deploy-pages.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

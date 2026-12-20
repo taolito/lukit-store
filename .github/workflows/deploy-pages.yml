@@ -1,0 +1,63 @@
+name: Deploy Lukit Store Static CDN (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "store.json"
+      - "store.min.json"
+      - "details/**"
+      - "assets/**"
+      - "pages/**"
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Assemble static CDN bundle
+        run: |
+          rm -rf _site
+          mkdir -p _site
+          touch _site/.nojekyll
+          cp pages/index.html _site/index.html
+          cp store.json _site/store.json
+          if [ -f store.min.json ]; then
+            cp store.min.json _site/store.min.json
+          fi
+          if [ -d details ]; then
+            cp -r details _site/details
+          fi
+          if [ -d assets ]; then
+            cp -r assets _site/assets
+          fi
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
