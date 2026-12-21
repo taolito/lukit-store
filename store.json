@@ -1,7 +1,7 @@
 {
   "name": "Lukit 官方社区源",
   "schemaVersion": 3,
-  "updatedAt": "2026-12-20T16:49:55Z",
+  "updatedAt": "2026-12-21T02:48:41Z",
   "pluginCount": 2,
   "totalDownloads": 25,
   "plugins": [
@@ -53,8 +53,8 @@
       "version": "0.1.0",
       "description": "Windows 11 Fluent Design 风格的高精度时间戳与日期时间双向转换工具，支持秒 / 毫秒 / 纳秒零精度丢失转换与多时区切换",
       "author": "taolito",
-      "downloadUrl": "https://github.com/taolito/lukit-plugin-timestamp-converter/releases/download/v0.1.1/timestamp-converter-v0.1.0.zip",
-      "sha256": "93b8d9dc480bb8f0db63b1141f8528fcef6c571d51dce394f597506aaae2433e",
+      "downloadUrl": "https://github.com/taolito/lukit-plugin-timestamp-converter/releases/download/v0.1.2/timestamp-converter-v0.1.0.zip",
+      "sha256": "76477d1c9f96f948debac85d591bc199b5d408c5bd134f6d5cb8d9d20e727d25",
       "permissions": [
         "clipboard.write",
         "theme.get",
@@ -62,7 +62,7 @@
         "fs.write",
         "ui.notify"
       ],
-      "size": "387 KB",
+      "size": "121 KB",
       "cmds": [
         "ts",
         "timestamp",
@@ -76,16 +76,16 @@
       "repo": "taolito/lukit-plugin-timestamp-converter",
       "repoUrl": "https://github.com/taolito/lukit-plugin-timestamp-converter",
       "homepage": "https://github.com/taolito/lukit-plugin-timestamp-converter",
-      "releaseTag": "v0.1.1",
-      "releaseUrl": "https://github.com/taolito/lukit-plugin-timestamp-converter/releases/tag/v0.1.1",
-      "publishedAt": "2026-12-20T15:43:04Z",
+      "releaseTag": "v0.1.2",
+      "releaseUrl": "https://github.com/taolito/lukit-plugin-timestamp-converter/releases/tag/v0.1.2",
+      "publishedAt": "2026-12-21T02:47:55Z",
       "downloads": 7,
-      "latestReleaseDownloads": 3,
+      "latestReleaseDownloads": 0,
       "stars": 0,
       "detailPath": "details/timestamp-converter.json",
       "detailUrl": "https://raw.githubusercontent.com/taolito/lukit-store/main/details/timestamp-converter.json",
       "category": "dev",
-      "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.1.1/icon.svg"
+      "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.1.2/icon.svg"
     }
   ]
 }

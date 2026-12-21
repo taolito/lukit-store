@@ -64,10 +64,10 @@
       }
     },
     "timestamp-converter": {
-      "assetId": 911333252,
-      "assetUpdatedAt": "2026-12-20T15:43:04Z",
-      "downloadUrl": "https://github.com/taolito/lukit-plugin-timestamp-converter/releases/download/v0.1.1/timestamp-converter-v0.1.0.zip",
-      "releaseTag": "v0.1.1",
+      "assetId": 913670319,
+      "assetUpdatedAt": "2026-12-21T02:47:55Z",
+      "downloadUrl": "https://github.com/taolito/lukit-plugin-timestamp-converter/releases/download/v0.1.2/timestamp-converter-v0.1.0.zip",
+      "releaseTag": "v0.1.2",
       "pkgMeta": {
         "name": "时间戳转换",
         "version": "0.1.0",
@@ -90,7 +90,7 @@
           "^\\s*-?\\d{10,19}\\s*$",
           "^\\s*\\d{4}[-/]\\d{1,2}[-/]\\d{1,2}(?:[T\\s]\\d{1,2}:\\d{2}(?::\\d{2}(?:\\.\\d{1,9})?)?(?:Z|z|[+-]\\d{2}:?\\d{2})?)?\\s*$"
         ],
-        "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.1.1/icon.svg",
+        "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.1.2/icon.svg",
         "screenshots": [
           "assets/preview-light.png",
           "assets/preview-dark.png",
@@ -104,19 +104,19 @@
           "支持关键词与正则直接唤起并智能路由，全结果区点击即复制"
         ],
         "detailDescription": "专为 Lukit 打造的 Windows 11 Fluent Design 风格高精度时间戳转换插件，基于 `@taolito/lukit-plugin-sdk` 开发，兼顾极速唤起与零精度丢失体验：\n\n- **BigInt 零精度丢失**：全面采用 `BigInt` 处理秒（`s`）、毫秒（`ms`）与 19 位纳秒（`ns`）双向换算，完整展示 29 位日期时间不截断、不丢位。\n- **全局精度联动与自动对齐**：顶部切换 `秒 / 毫秒 / 纳秒` 时联动全部模块，自动将已输入时间戳与日期时间的低位舍去或补零（毫秒固定保留 `.000`，纳秒固定保留 `.000000000`）。\n- **多时区自由切换与偏好记忆**：默认使用当前系统时区（下拉列表中特别标注「当前系统」），手动切换精度或时区后通过 Lukit SDK 自动持久化记住偏好。\n- **宿主输入智能路由**：在 Lukit 主搜索框输入 10~19 位时间戳或常见日期时间字符串（支持 `Z` 与 `±HH:MM` 偏移）即可直接唤起并自动识别精度填入转换，且不覆盖用户持久化的默认精度。\n- **点击即复制与 Fluent 日历选择器**：全结果区支持鼠标点击或键盘 `Enter` / `Space` 一键复制并弹出 Fluent Toast；日期时间输入支持手动编辑与自绘防裁剪日历时间弹窗。",
-        "sha256": "93b8d9dc480bb8f0db63b1141f8528fcef6c571d51dce394f597506aaae2433e",
-        "size": "387 KB"
+        "sha256": "76477d1c9f96f948debac85d591bc199b5d408c5bd134f6d5cb8d9d20e727d25",
+        "size": "121 KB"
       },
       "mediaCache": {
-        "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.1.1/assets/preview-light.png": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.1.2/assets/preview-light.png": {
           "full": "shot-1.webp",
           "thumb": "shot-1-thumb.webp"
         },
-        "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.1.1/assets/preview-dark.png": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.1.2/assets/preview-dark.png": {
           "full": "shot-2.webp",
           "thumb": "shot-2-thumb.webp"
         },
-        "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.1.1/assets/preview-picker.png": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.1.2/assets/preview-picker.png": {
           "full": "shot-3.webp",
           "thumb": "shot-3-thumb.webp"
         }
