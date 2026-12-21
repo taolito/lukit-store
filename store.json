@@ -1,7 +1,7 @@
 {
   "name": "Lukit 官方社区源",
   "schemaVersion": 3,
-  "updatedAt": "2026-12-21T03:45:28Z",
+  "updatedAt": "2026-12-21T03:47:30Z",
   "pluginCount": 4,
   "totalDownloads": 45,
   "plugins": [
@@ -134,11 +134,11 @@
     {
       "id": "translate",
       "name": "翻译",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "description": "极简双向自动翻译插件：在 Lukit 宿主输入框输入即译，内置 12 款国内外免费与付费 API，支持自定义母语/目标语言与密钥加密存储。",
       "author": "taolito",
-      "downloadUrl": "https://github.com/taolito/lukit-plugin-translate/releases/download/v0.1.1/translate-v0.1.0.zip",
-      "sha256": "627c19af3f0e8ddbaccbbabf1c1c2086a0c3b149b6c68fbcff22b94405cac69b",
+      "downloadUrl": "https://github.com/taolito/lukit-plugin-translate/releases/download/v0.1.1/translate-v0.1.1.zip",
+      "sha256": "ec830a09a2525cb11bd3326c04de40c802b942ff899ea47b1e3aa22c37bbb74a",
       "permissions": [
         "clipboard.read",
         "clipboard.write",
@@ -151,6 +151,8 @@
         "sync.read",
         "sync.write",
         "http.fetch:translate.googleapis.com",
+        "http.fetch:translate.google.com",
+        "http.fetch:clients5.google.com",
         "http.fetch:edge.microsoft.com",
         "http.fetch:api-edge.cognitive.microsofttranslator.com",
         "http.fetch:api.mymemory.translated.net",
@@ -170,7 +172,7 @@
         "http.fetch:openrouter.ai",
         "http.fetch:generativelanguage.googleapis.com"
       ],
-      "size": "231 KB",
+      "size": "232 KB",
       "cmds": [
         "translate",
         "fanyi",
@@ -184,7 +186,7 @@
       "homepage": "https://github.com/taolito/lukit-plugin-translate",
       "releaseTag": "v0.1.1",
       "releaseUrl": "https://github.com/taolito/lukit-plugin-translate/releases/tag/v0.1.1",
-      "publishedAt": "2026-12-21T03:44:59Z",
+      "publishedAt": "2026-12-21T03:46:51Z",
       "downloads": 4,
       "latestReleaseDownloads": 0,
       "stars": 0,
