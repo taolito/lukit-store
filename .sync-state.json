@@ -63,6 +63,70 @@
         }
       }
     },
+    "json-editor": {
+      "assetId": 913620938,
+      "assetUpdatedAt": "2026-12-21T02:32:22Z",
+      "downloadUrl": "https://github.com/taolito/lukit-plugin-json-editor/releases/download/v0.1.2/json-editor-v0.1.0.zip",
+      "releaseTag": "v0.1.2",
+      "pkgMeta": {
+        "name": "Json编辑器",
+        "version": "0.1.0",
+        "description": "Fluent 2 柔雾风格的 JSON / JSON5 编辑器与序列化工具，支持源码折叠、压缩复制、转义复制、去转义、移除注释、JSONPath 检索与树形浏览。",
+        "author": "taolito",
+        "permissions": [
+          "clipboard.read",
+          "clipboard.write",
+          "sync.read",
+          "sync.write",
+          "theme.get"
+        ],
+        "cmds": [
+          "Json编辑器",
+          "json",
+          "json5",
+          "JSON格式化",
+          "序列化",
+          "格式化",
+          "压缩",
+          "转义"
+        ],
+        "regexCmds": [
+          "^\\s*[\\{\\[][\\s\\S]*[\\}\\]]\\s*$",
+          "^\\s*\"\\{\\\\\"[\\s\\S]*\"\\s*$"
+        ],
+        "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-json-editor/v0.1.2/icon.svg",
+        "screenshots": [
+          "docs/preview-main.png",
+          "docs/preview-tree.png",
+          "docs/preview-settings.png"
+        ],
+        "highlights": [
+          "原生兼容 JSON5：实时解析单行 // 与块级 /* */ 注释、尾随逗号、无引号键名、单引号字符串与十六进制数值，并精准定位语法错误行列",
+          "源码视图对象/数组折叠：行号槽提供交互式折叠箭头与行内折叠胶囊，支持单个块或一键全部收起与展开，双击即可恢复编辑",
+          "高频序列化一键复制：内置压缩复制、转义复制（不覆盖编辑区原注释，底部提供非破坏性结果预览抽屉）与字符串去转义",
+          "实用开发转换工具箱：提供递归按键名排序（A → Z）、一键移除注释转标准 JSON 及 Unicode 中文双向编解码",
+          "源码 / 树形双视图 + 宿主搜索直连：顶部 Lukit 搜索栏实时高亮检索关键词，或输入 $.path 直接提取并复制 JSONPath 节点",
+          "内嵌 Fluent 2 插件设置：支持 2 格 / 4 格 / Tab 缩进配置（默认 4 格）、自动换行与行为偏好，经 Lukit 云同步自动跟随宿主深浅主题"
+        ],
+        "detailDescription": "## 插件简介\n\n**Json编辑器（`json-editor`）** 是一款遵循 Lukit Fluent 2（WinUI 3）视觉规范的零依赖、纯离线 JSON / JSON5 编辑与序列化插件。无论是在接口联调时快速压缩/转义 JSON 字符串，还是阅读带注释的 JSON5 配置文件，都可在 `760px` 柔雾窗口内一步完成。\n\n## 核心特性\n\n- **JSON5 原生兼容与错误定位**：完整支持 `//` 单行注释、`/* */` 块级注释、尾逗号、无引号键名、单引号与十六进制数；语法出错时精准标注行号与列号，支持一键定位光标。\n- **源码视图代码块折叠**：行号槽自动识别多行 `{}` 对象与 `[]` 数组，点击箭头或行内 `… N 行` 胶囊即可自由收起/展开嵌套结构。\n- **一键压缩复制 & 转义复制**：点击「压缩复制」或「转义复制」即时写入系统剪贴板并保留编辑区原 JSON5 注释，底部预览抽屉支持核对、再次复制或替换至编辑区；粘贴已转义字符串时点击「去转义」即可一键还原格式化。\n- **树形浏览 & JSONPath 提取**：切换「树形」视图可折叠浏览节点并一键复制 JSONPath 与子树；在 Lukit 顶部搜索框输入关键词可实时高亮匹配，输入 `$.path` 可直接提取目标节点。\n- **内嵌 Fluent 2 插件设置**：通过工具栏齿轮图标或插件详情页「插件设置」进入，自由配置格式化缩进（`2 格 / 4 格 / Tab`，默认 `4 格`）、自动换行、预览抽屉与格式化自动排序，设置通过 Lukit `sync` API 自动云同步。\n\n## 常用操作\n\n- 在 Lukit 搜索框输入 `json`、`json5`、`Json编辑器` 或直接粘贴 JSON / 转义字符串自动命中唤起\n- 快捷键：`Ctrl+Shift+F` 格式化、`Ctrl+Shift+M` 压缩复制、`Ctrl+Shift+E` 转义复制、`Esc` 返回或退出",
+        "sha256": "e7771eaa75bc8b29ddccd2e842b7c010ade3f42a6ec57cfe8905350cda5c19ba",
+        "size": "30 KB"
+      },
+      "mediaCache": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugin-json-editor/v0.1.2/docs/preview-main.png": {
+          "full": "shot-1.webp",
+          "thumb": "shot-1-thumb.webp"
+        },
+        "https://raw.githubusercontent.com/taolito/lukit-plugin-json-editor/v0.1.2/docs/preview-tree.png": {
+          "full": "shot-2.webp",
+          "thumb": "shot-2-thumb.webp"
+        },
+        "https://raw.githubusercontent.com/taolito/lukit-plugin-json-editor/v0.1.2/docs/preview-settings.png": {
+          "full": "shot-3.webp",
+          "thumb": "shot-3-thumb.webp"
+        }
+      }
+    },
     "timestamp-converter": {
       "assetId": 913670319,
       "assetUpdatedAt": "2026-12-21T02:47:55Z",

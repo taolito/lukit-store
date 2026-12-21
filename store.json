@@ -1,9 +1,9 @@
 {
   "name": "Lukit 官方社区源",
   "schemaVersion": 3,
-  "updatedAt": "2026-12-21T02:52:53Z",
-  "pluginCount": 2,
-  "totalDownloads": 25,
+  "updatedAt": "2026-12-21T02:59:01Z",
+  "pluginCount": 3,
+  "totalDownloads": 30,
   "plugins": [
     {
       "id": "clipboard",
@@ -48,6 +48,50 @@
       "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-clipboard/v0.2.10/icon.svg"
     },
     {
+      "id": "json-editor",
+      "name": "Json编辑器",
+      "version": "0.1.0",
+      "description": "Fluent 2 柔雾风格的 JSON / JSON5 编辑器与序列化工具，支持源码折叠、压缩复制、转义复制、去转义、移除注释、JSONPath 检索与树形浏览。",
+      "author": "taolito",
+      "downloadUrl": "https://github.com/taolito/lukit-plugin-json-editor/releases/download/v0.1.2/json-editor-v0.1.0.zip",
+      "sha256": "e7771eaa75bc8b29ddccd2e842b7c010ade3f42a6ec57cfe8905350cda5c19ba",
+      "permissions": [
+        "clipboard.read",
+        "clipboard.write",
+        "sync.read",
+        "sync.write",
+        "theme.get"
+      ],
+      "size": "30 KB",
+      "cmds": [
+        "Json编辑器",
+        "json",
+        "json5",
+        "JSON格式化",
+        "序列化",
+        "格式化",
+        "压缩",
+        "转义"
+      ],
+      "regexCmds": [
+        "^\\s*[\\{\\[][\\s\\S]*[\\}\\]]\\s*$",
+        "^\\s*\"\\{\\\\\"[\\s\\S]*\"\\s*$"
+      ],
+      "repo": "taolito/lukit-plugin-json-editor",
+      "repoUrl": "https://github.com/taolito/lukit-plugin-json-editor",
+      "homepage": "https://github.com/taolito/lukit-plugin-json-editor",
+      "releaseTag": "v0.1.2",
+      "releaseUrl": "https://github.com/taolito/lukit-plugin-json-editor/releases/tag/v0.1.2",
+      "publishedAt": "2026-12-21T02:32:22Z",
+      "downloads": 4,
+      "latestReleaseDownloads": 1,
+      "stars": 0,
+      "detailPath": "details/json-editor.json",
+      "detailUrl": "https://raw.githubusercontent.com/taolito/lukit-store/main/details/json-editor.json",
+      "category": "dev",
+      "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-json-editor/v0.1.2/icon.svg"
+    },
+    {
       "id": "timestamp-converter",
       "name": "时间戳转换",
       "version": "0.1.0",
@@ -79,8 +123,8 @@
       "releaseTag": "v0.1.2",
       "releaseUrl": "https://github.com/taolito/lukit-plugin-timestamp-converter/releases/tag/v0.1.2",
       "publishedAt": "2026-12-21T02:47:55Z",
-      "downloads": 7,
-      "latestReleaseDownloads": 0,
+      "downloads": 8,
+      "latestReleaseDownloads": 1,
       "stars": 0,
       "detailPath": "details/timestamp-converter.json",
       "detailUrl": "https://raw.githubusercontent.com/taolito/lukit-store/main/details/timestamp-converter.json",
