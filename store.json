@@ -1,9 +1,9 @@
 {
   "name": "Lukit 官方社区源",
   "schemaVersion": 3,
-  "updatedAt": "2026-12-21T03:57:59Z",
+  "updatedAt": "2026-12-21T05:38:16Z",
   "pluginCount": 4,
-  "totalDownloads": 46,
+  "totalDownloads": 48,
   "plugins": [
     {
       "id": "clipboard",
@@ -134,11 +134,11 @@
     {
       "id": "translate",
       "name": "翻译",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "极简双向自动翻译插件：在 Lukit 宿主输入框输入即译，内置 12 款国内外免费与付费 API，支持自定义母语/目标语言与密钥加密存储。",
       "author": "taolito",
-      "downloadUrl": "https://github.com/taolito/lukit-plugin-translate/releases/download/v0.1.1/translate-v0.1.1.zip",
-      "sha256": "ec830a09a2525cb11bd3326c04de40c802b942ff899ea47b1e3aa22c37bbb74a",
+      "downloadUrl": "https://github.com/taolito/lukit-plugin-translate/releases/download/v0.1.2/translate-v0.1.2.zip",
+      "sha256": "4a4a79d6fa59f341e9d3ab2243c17db74ee5e2ac2d9fbabb6e3e57e9b5e681fb",
       "permissions": [
         "clipboard.read",
         "clipboard.write",
@@ -184,11 +184,11 @@
       "repo": "taolito/lukit-plugin-translate",
       "repoUrl": "https://github.com/taolito/lukit-plugin-translate",
       "homepage": "https://github.com/taolito/lukit-plugin-translate",
-      "releaseTag": "v0.1.1",
-      "releaseUrl": "https://github.com/taolito/lukit-plugin-translate/releases/tag/v0.1.1",
-      "publishedAt": "2026-12-21T03:46:51Z",
-      "downloads": 5,
-      "latestReleaseDownloads": 1,
+      "releaseTag": "v0.1.2",
+      "releaseUrl": "https://github.com/taolito/lukit-plugin-translate/releases/tag/v0.1.2",
+      "publishedAt": "2026-12-21T05:37:26Z",
+      "downloads": 7,
+      "latestReleaseDownloads": 0,
       "stars": 0,
       "detailPath": "details/translate.json",
       "detailUrl": "https://raw.githubusercontent.com/taolito/lukit-store/main/details/translate.json",
