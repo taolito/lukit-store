@@ -1,9 +1,9 @@
 {
   "name": "Lukit 官方社区源",
   "schemaVersion": 3,
-  "updatedAt": "2026-12-21T03:47:30Z",
+  "updatedAt": "2026-12-21T03:57:59Z",
   "pluginCount": 4,
-  "totalDownloads": 45,
+  "totalDownloads": 46,
   "plugins": [
     {
       "id": "clipboard",
@@ -187,8 +187,8 @@
       "releaseTag": "v0.1.1",
       "releaseUrl": "https://github.com/taolito/lukit-plugin-translate/releases/tag/v0.1.1",
       "publishedAt": "2026-12-21T03:46:51Z",
-      "downloads": 4,
-      "latestReleaseDownloads": 0,
+      "downloads": 5,
+      "latestReleaseDownloads": 1,
       "stars": 0,
       "detailPath": "details/translate.json",
       "detailUrl": "https://raw.githubusercontent.com/taolito/lukit-store/main/details/translate.json",
