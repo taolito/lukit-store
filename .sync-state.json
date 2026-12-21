@@ -187,13 +187,13 @@
       }
     },
     "translate": {
-      "assetId": 914203963,
-      "assetUpdatedAt": "2026-12-21T05:37:26Z",
-      "downloadUrl": "https://github.com/taolito/lukit-plugin-translate/releases/download/v0.1.2/translate-v0.1.2.zip",
-      "releaseTag": "v0.1.2",
+      "assetId": 914458264,
+      "assetUpdatedAt": "2026-12-21T06:52:01Z",
+      "downloadUrl": "https://github.com/taolito/lukit-plugin-translate/releases/download/v0.1.3/translate-v0.1.4.zip",
+      "releaseTag": "v0.1.3",
       "pkgMeta": {
         "name": "翻译",
-        "version": "0.1.2",
+        "version": "0.1.4",
         "description": "极简双向自动翻译插件：在 Lukit 宿主输入框输入即译，内置 12 款国内外免费与付费 API，支持自定义母语/目标语言与密钥加密存储。",
         "author": "taolito",
         "permissions": [
@@ -210,8 +210,8 @@
           "http.fetch:translate.googleapis.com",
           "http.fetch:translate.google.com",
           "http.fetch:clients5.google.com",
-          "http.fetch:edge.microsoft.com",
-          "http.fetch:api-edge.cognitive.microsofttranslator.com",
+          "http.fetch:www.bing.com",
+          "http.fetch:cn.bing.com",
           "http.fetch:api.mymemory.translated.net",
           "http.fetch:fanyi-api.baidu.com",
           "http.fetch:openapi.youdao.com",
@@ -252,19 +252,19 @@
           "密钥通过 Lukit 宿主 AES-256-GCM 加密持久化与同步"
         ],
         "detailDescription": "### 极简交互，输入即译\n在 Lukit 顶部宿主搜索框直接输入任意文字，下方即刻自动呈现译文。支持 **母语 ⇄ 目标语言** 智能双向识别：输入母语自动译为目标语言，输入其他任意语言自动译为母语。\n\n### 12 款国内外翻译引擎全覆盖\n- **免密钥开箱即用**：Google 翻译、微软 Bing 翻译（国内直连）、MyMemory\n- **国内大厂 API**：百度翻译开放平台、有道智云、腾讯云机器翻译 TMT（500 万字/月免费）、火山翻译（200 万字/月免费）、彩云小译、DeepSeek AI\n- **国外专业与大模型**：DeepL（Free / Pro 自动识别）、微软 Azure 翻译（200 万字/月免费）、OpenAI / 兼容接口（支持通义千问、硅基流动、Kimi、OpenRouter 等）\n\n### 贴心配置与安全托管\n- 支持同时启用单个或多个翻译引擎对比译文，一键复制、一键隐藏粘贴到当前应用、语音朗读\n- 设置页内置每一款付费 API 的 **分步开通与 AK/SK 获取教程** 及官方控制台直达链接，支持一键测试连通性\n- 所有 AK/SK/API Key 均通过 Lukit 宿主 `sync.write` 自动 AES-256-GCM 加密存储",
-        "sha256": "4a4a79d6fa59f341e9d3ab2243c17db74ee5e2ac2d9fbabb6e3e57e9b5e681fb",
-        "size": "232 KB"
+        "sha256": "7849998f1ca1054d0645fe7cdead0b03fa3072e8f675ce3588608ea1995c8aa5",
+        "size": "234 KB"
       },
       "mediaCache": {
-        "https://raw.githubusercontent.com/taolito/lukit-plugin-translate/v0.1.2/screenshots/preview-main-dark.png": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugin-translate/v0.1.3/screenshots/preview-main-dark.png": {
           "full": "shot-1.webp",
           "thumb": "shot-1-thumb.webp"
         },
-        "https://raw.githubusercontent.com/taolito/lukit-plugin-translate/v0.1.2/screenshots/preview-settings.png": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugin-translate/v0.1.3/screenshots/preview-settings.png": {
           "full": "shot-2.webp",
           "thumb": "shot-2-thumb.webp"
         },
-        "https://raw.githubusercontent.com/taolito/lukit-plugin-translate/v0.1.2/screenshots/preview-multi-light.png": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugin-translate/v0.1.3/screenshots/preview-multi-light.png": {
           "full": "shot-3.webp",
           "thumb": "shot-3-thumb.webp"
         }
