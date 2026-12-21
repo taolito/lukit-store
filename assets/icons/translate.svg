@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="55%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <linearGradient id="card" x1="58" y1="54" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E0F2FE"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="url(#bg)"/>
+  <rect x="8.75" y="8.75" width="110.5" height="110.5" rx="27.25" stroke="white" stroke-opacity="0.22" stroke-width="1.5"/>
+  <!-- 中文「文」符号 -->
+  <path d="M44 27V34M25 36.5H63M55 36.5C52.5 51 43.5 62.5 27.5 69.5M34.5 43C39.5 53 48.5 61.5 61.5 67.5" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 右下角译文卡片 -->
+  <rect x="58" y="56" width="48" height="48" rx="14" fill="url(#card)"/>
+  <!-- 英文「A」符号 -->
+  <path d="M72.5 93L82 67L91.5 93M75.5 85.5H88.5" stroke="#1D4ED8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
