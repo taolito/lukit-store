@@ -16,6 +16,11 @@
       "id": "json-editor",
       "repo": "taolito/lukit-plugin-json-editor",
       "category": "dev"
+    },
+    {
+      "id": "translate",
+      "repo": "taolito/lukit-plugin-translate",
+      "category": "productivity"
     }
   ]
 }
