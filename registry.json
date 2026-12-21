@@ -11,6 +11,11 @@
       "id": "timestamp-converter",
       "repo": "taolito/lukit-plugin-timestamp-converter",
       "category": "dev"
+    },
+    {
+      "id": "json-editor",
+      "repo": "taolito/lukit-plugin-json-editor",
+      "category": "dev"
     }
   ]
 }
