@@ -1,9 +1,9 @@
 {
   "name": "Lukit 官方社区源",
   "schemaVersion": 3,
-  "updatedAt": "2026-12-21T07:17:54Z",
+  "updatedAt": "2026-12-21T07:43:57Z",
   "pluginCount": 4,
-  "totalDownloads": 55,
+  "totalDownloads": 58,
   "plugins": [
     {
       "id": "clipboard",
@@ -134,11 +134,11 @@
     {
       "id": "translate",
       "name": "翻译",
-      "version": "0.1.5",
-      "description": "极简双向自动翻译插件：在 Lukit 宿主输入框输入即译，内置 12 款国内外免费与付费 API，支持自定义母语/目标语言与密钥加密存储。",
+      "version": "0.1.6",
+      "description": "极简双向自动翻译插件：在 Lukit 宿主输入框输入即译，内置 13 款国内外免费与付费 API，支持自定义母语/目标语言与密钥加密存储。",
       "author": "taolito",
-      "downloadUrl": "https://github.com/taolito/lukit-plugin-translate/releases/download/v0.1.5/translate-v0.1.5.zip",
-      "sha256": "1b2780c3f8caed9bd21015119574c8e80bd4c7dd1311a31b05ca0e4a5240df54",
+      "downloadUrl": "https://github.com/taolito/lukit-plugin-translate/releases/download/v0.1.6/translate-v0.1.6.zip",
+      "sha256": "df5891a4ec76333943d6bc7397e2e682d68ebd9bc2782ca94f0f3dd72cb758d2",
       "permissions": [
         "clipboard.read",
         "clipboard.write",
@@ -160,6 +160,8 @@
         "http.fetch:fanyi-api.baidu.com",
         "http.fetch:openapi.youdao.com",
         "http.fetch:tmt.tencentcloudapi.com",
+        "http.fetch:mt.cn-hangzhou.aliyuncs.com",
+        "http.fetch:mt.aliyuncs.com",
         "http.fetch:translate.volcengineapi.com",
         "http.fetch:api.interpreter.caiyunai.com",
         "http.fetch:api-free.deepl.com",
@@ -173,7 +175,7 @@
         "http.fetch:openrouter.ai",
         "http.fetch:generativelanguage.googleapis.com"
       ],
-      "size": "234 KB",
+      "size": "235 KB",
       "cmds": [
         "translate",
         "fanyi",
@@ -185,10 +187,10 @@
       "repo": "taolito/lukit-plugin-translate",
       "repoUrl": "https://github.com/taolito/lukit-plugin-translate",
       "homepage": "https://github.com/taolito/lukit-plugin-translate",
-      "releaseTag": "v0.1.5",
-      "releaseUrl": "https://github.com/taolito/lukit-plugin-translate/releases/tag/v0.1.5",
-      "publishedAt": "2026-12-21T07:17:26Z",
-      "downloads": 14,
+      "releaseTag": "v0.1.6",
+      "releaseUrl": "https://github.com/taolito/lukit-plugin-translate/releases/tag/v0.1.6",
+      "publishedAt": "2026-12-21T07:43:32Z",
+      "downloads": 17,
       "latestReleaseDownloads": 0,
       "stars": 0,
       "detailPath": "details/translate.json",
