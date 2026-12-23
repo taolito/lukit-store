@@ -1,7 +1,7 @@
 {
   "name": "Lukit 官方社区源",
   "schemaVersion": 3,
-  "updatedAt": "2026-12-23T08:07:06Z",
+  "updatedAt": "2026-12-23T08:08:16Z",
   "pluginCount": 4,
   "totalDownloads": 72,
   "plugins": [
@@ -50,11 +50,11 @@
     {
       "id": "json-editor",
       "name": "Json编辑器",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "description": "Fluent 2 柔雾风格的 JSON / JSON5 编辑器与序列化工具，支持 Java toString 转 JSON、源码折叠、压缩复制、转义复制、去转义、移除注释、路径提取与树形浏览。",
       "author": "taolito",
-      "downloadUrl": "https://github.com/taolito/lukit-plugin-json-editor/releases/download/v0.2.2/json-editor-v0.2.1.zip",
-      "sha256": "ecbdd8a93fc2e31d6cdc08bf31fed6bee92f55eedf4652c0916c667be57c73de",
+      "downloadUrl": "https://github.com/taolito/lukit-plugin-json-editor/releases/download/v0.3.0/json-editor-v0.3.0.zip",
+      "sha256": "3952dc43242f419ed6e550f95635d92c3a456d1688715d29137ead0836c4f394",
       "permissions": [
         "clipboard.read",
         "clipboard.write",
@@ -62,7 +62,7 @@
         "sync.write",
         "theme.get"
       ],
-      "size": "33 KB",
+      "size": "36 KB",
       "cmds": [
         "Json编辑器",
         "json",
@@ -95,33 +95,32 @@
       "repo": "taolito/lukit-plugin-json-editor",
       "repoUrl": "https://github.com/taolito/lukit-plugin-json-editor",
       "homepage": "https://github.com/taolito/lukit-plugin-json-editor",
-      "releaseTag": "v0.2.2",
-      "releaseUrl": "https://github.com/taolito/lukit-plugin-json-editor/releases/tag/v0.2.2",
-      "publishedAt": "2026-12-23T02:23:43Z",
+      "releaseTag": "v0.3.0",
+      "releaseUrl": "https://github.com/taolito/lukit-plugin-json-editor/releases/tag/v0.3.0",
+      "publishedAt": "2026-12-23T08:08:04Z",
       "downloads": 13,
-      "latestReleaseDownloads": 3,
+      "latestReleaseDownloads": 0,
       "stars": 0,
       "detailPath": "details/json-editor.json",
       "detailUrl": "https://raw.githubusercontent.com/taolito/lukit-store/main/details/json-editor.json",
       "category": "dev",
-      "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-json-editor/v0.2.2/icon.svg"
+      "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-json-editor/v0.3.0/icon.svg"
     },
     {
       "id": "timestamp-converter",
       "name": "时间戳转换",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "description": "Windows 11 Fluent Design 风格的高精度时间戳与日期时间双向转换工具，支持秒 / 毫秒 / 纳秒零精度丢失转换与多时区切换",
       "author": "taolito",
-      "downloadUrl": "https://github.com/taolito/lukit-plugin-timestamp-converter/releases/download/v0.1.2/timestamp-converter-v0.1.0.zip",
-      "sha256": "76477d1c9f96f948debac85d591bc199b5d408c5bd134f6d5cb8d9d20e727d25",
+      "downloadUrl": "https://github.com/taolito/lukit-plugin-timestamp-converter/releases/download/v0.2.0/timestamp-converter-v0.2.0.zip",
+      "sha256": "0f7605c9e6675a9c3247d4ecab892d9185d8728d1b4dc173083f6760621dc683",
       "permissions": [
         "clipboard.write",
         "theme.get",
         "fs.read",
-        "fs.write",
-        "ui.notify"
+        "fs.write"
       ],
-      "size": "121 KB",
+      "size": "124 KB",
       "cmds": [
         "ts",
         "timestamp",
@@ -135,16 +134,16 @@
       "repo": "taolito/lukit-plugin-timestamp-converter",
       "repoUrl": "https://github.com/taolito/lukit-plugin-timestamp-converter",
       "homepage": "https://github.com/taolito/lukit-plugin-timestamp-converter",
-      "releaseTag": "v0.1.2",
-      "releaseUrl": "https://github.com/taolito/lukit-plugin-timestamp-converter/releases/tag/v0.1.2",
-      "publishedAt": "2026-12-21T02:47:55Z",
+      "releaseTag": "v0.2.0",
+      "releaseUrl": "https://github.com/taolito/lukit-plugin-timestamp-converter/releases/tag/v0.2.0",
+      "publishedAt": "2026-12-23T08:07:18Z",
       "downloads": 12,
-      "latestReleaseDownloads": 5,
+      "latestReleaseDownloads": 0,
       "stars": 0,
       "detailPath": "details/timestamp-converter.json",
       "detailUrl": "https://raw.githubusercontent.com/taolito/lukit-store/main/details/timestamp-converter.json",
       "category": "dev",
-      "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.1.2/icon.svg"
+      "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.2.0/icon.svg"
     },
     {
       "id": "translate",

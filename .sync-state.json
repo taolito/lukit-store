@@ -64,13 +64,13 @@
       }
     },
     "json-editor": {
-      "assetId": 925246691,
-      "assetUpdatedAt": "2026-12-23T02:23:43Z",
-      "downloadUrl": "https://github.com/taolito/lukit-plugin-json-editor/releases/download/v0.2.2/json-editor-v0.2.1.zip",
-      "releaseTag": "v0.2.2",
+      "assetId": 926674012,
+      "assetUpdatedAt": "2026-12-23T08:08:03Z",
+      "downloadUrl": "https://github.com/taolito/lukit-plugin-json-editor/releases/download/v0.3.0/json-editor-v0.3.0.zip",
+      "releaseTag": "v0.3.0",
       "pkgMeta": {
         "name": "Json编辑器",
-        "version": "0.2.1",
+        "version": "0.3.0",
         "description": "Fluent 2 柔雾风格的 JSON / JSON5 编辑器与序列化工具，支持 Java toString 转 JSON、源码折叠、压缩复制、转义复制、去转义、移除注释、路径提取与树形浏览。",
         "author": "taolito",
         "permissions": [
@@ -109,7 +109,7 @@
           "^\\s*\\[\\s*[A-Za-z_$][\\w$.]*(?:@[0-9a-fA-F]+)?\\s*[\\(\\{][\\s\\S]*=[\\s\\S]*[\\)\\}][\\s\\S]*\\]\\s*$",
           "^\\s*\\[\\s*\\{\\s*[^\\{\\}\\[\\]:,\\\"'=\\s][^\\{\\}\\[\\]:,=]*=[\\s\\S]*\\}\\s*(?:,[\\s\\S]*)?\\]\\s*$"
         ],
-        "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-json-editor/v0.2.2/icon.svg",
+        "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-json-editor/v0.3.0/icon.svg",
         "screenshots": [
           "docs/preview-main.png",
           "docs/preview-tree.png",
@@ -125,40 +125,39 @@
           "内嵌 Fluent 2 插件设置：支持 2 格 / 4 格 / Tab 缩进配置（默认 4 格）、自动换行与行为偏好，经 Lukit 云同步自动跟随宿主深浅主题"
         ],
         "detailDescription": "## 插件简介\n\n**Json编辑器（`json-editor`）** 是一款遵循 Lukit Fluent 2（WinUI 3）视觉规范的零依赖、纯离线 JSON / JSON5 编辑与序列化插件，同时内置 **Java转Json** 独立匹配入口。无论是在接口联调时快速压缩/转义 JSON、阅读带注释的 JSON5 配置，还是把 Java 日志里的 `toString()` 对象一键转成结构化 JSON，都可在柔雾窗口内一步完成。\n\n## 核心特性\n\n- **双搜索入口（Json编辑器 & Java转Json）**：在 Lukit 输入 JSON 自动命中「Json编辑器」并格式化导入；粘贴 Java `toString()`（Lombok `User(...)`、IDEA `User{...}`、Apache Commons `User@hex[...]`、`Map`/`List`）自动命中「Java转Json」，进入同一编辑器并直接输出格式化 JSON。\n- **JSON5 原生兼容与错误定位**：完整支持 `//` 单行注释、`/* */` 块级注释、尾逗号、无引号键名、单引号与十六进制数；语法出错时精准标注行号与列号，支持一键定位光标。\n- **源码视图代码块折叠**：行号槽自动识别多行 `{}` 对象与 `[]` 数组，点击箭头或行内 `… N 行` 胶囊即可自由收起/展开嵌套结构。\n- **一键压缩复制 & 转义复制**：点击「压缩复制」或「转义复制」即时写入系统剪贴板并保留编辑区原 JSON5 注释；粘贴已转义字符串时点击「去转义」即可一键还原格式化。\n- **树形浏览 & 路径表达式提取**：切换「树形」视图可折叠浏览节点并一键复制路径与子树；在 Lukit 顶部搜索框输入 `$.user.name`、`user.roles[0]`、`items[*].title` 等路径表达式可直接提取并复制目标节点。\n- **内嵌 Fluent 2 插件设置**：通过工具栏齿轮图标或插件详情页「插件设置」进入，自由配置格式化缩进（`2 格 / 4 格 / Tab`，默认 `4 格`）、自动换行与格式化自动排序，设置通过 Lukit `sync` API 自动云同步。",
-        "sha256": "ecbdd8a93fc2e31d6cdc08bf31fed6bee92f55eedf4652c0916c667be57c73de",
-        "size": "33 KB"
+        "sha256": "3952dc43242f419ed6e550f95635d92c3a456d1688715d29137ead0836c4f394",
+        "size": "36 KB"
       },
       "mediaCache": {
-        "https://raw.githubusercontent.com/taolito/lukit-plugin-json-editor/v0.2.2/docs/preview-main.png": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugin-json-editor/v0.3.0/docs/preview-main.png": {
           "full": "shot-1.webp",
           "thumb": "shot-1-thumb.webp"
         },
-        "https://raw.githubusercontent.com/taolito/lukit-plugin-json-editor/v0.2.2/docs/preview-tree.png": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugin-json-editor/v0.3.0/docs/preview-tree.png": {
           "full": "shot-2.webp",
           "thumb": "shot-2-thumb.webp"
         },
-        "https://raw.githubusercontent.com/taolito/lukit-plugin-json-editor/v0.2.2/docs/preview-settings.png": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugin-json-editor/v0.3.0/docs/preview-settings.png": {
           "full": "shot-3.webp",
           "thumb": "shot-3-thumb.webp"
         }
       }
     },
     "timestamp-converter": {
-      "assetId": 913670319,
-      "assetUpdatedAt": "2026-12-21T02:47:55Z",
-      "downloadUrl": "https://github.com/taolito/lukit-plugin-timestamp-converter/releases/download/v0.1.2/timestamp-converter-v0.1.0.zip",
-      "releaseTag": "v0.1.2",
+      "assetId": 926670311,
+      "assetUpdatedAt": "2026-12-23T08:07:17Z",
+      "downloadUrl": "https://github.com/taolito/lukit-plugin-timestamp-converter/releases/download/v0.2.0/timestamp-converter-v0.2.0.zip",
+      "releaseTag": "v0.2.0",
       "pkgMeta": {
         "name": "时间戳转换",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "description": "Windows 11 Fluent Design 风格的高精度时间戳与日期时间双向转换工具，支持秒 / 毫秒 / 纳秒零精度丢失转换与多时区切换",
         "author": "taolito",
         "permissions": [
           "clipboard.write",
           "theme.get",
           "fs.read",
-          "fs.write",
-          "ui.notify"
+          "fs.write"
         ],
         "cmds": [
           "ts",
@@ -170,7 +169,7 @@
           "^\\s*-?\\d{10,19}\\s*$",
           "^\\s*\\d{4}[-/]\\d{1,2}[-/]\\d{1,2}(?:[T\\s]\\d{1,2}:\\d{2}(?::\\d{2}(?:\\.\\d{1,9})?)?(?:Z|z|[+-]\\d{2}:?\\d{2})?)?\\s*$"
         ],
-        "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.1.2/icon.svg",
+        "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.2.0/icon.svg",
         "screenshots": [
           "assets/preview-light.png",
           "assets/preview-dark.png",
@@ -184,19 +183,19 @@
           "支持关键词与正则直接唤起并智能路由，全结果区点击即复制"
         ],
         "detailDescription": "专为 Lukit 打造的 Windows 11 Fluent Design 风格高精度时间戳转换插件，基于 `@taolito/lukit-plugin-sdk` 开发，兼顾极速唤起与零精度丢失体验：\n\n- **BigInt 零精度丢失**：全面采用 `BigInt` 处理秒（`s`）、毫秒（`ms`）与 19 位纳秒（`ns`）双向换算，完整展示 29 位日期时间不截断、不丢位。\n- **全局精度联动与自动对齐**：顶部切换 `秒 / 毫秒 / 纳秒` 时联动全部模块，自动将已输入时间戳与日期时间的低位舍去或补零（毫秒固定保留 `.000`，纳秒固定保留 `.000000000`）。\n- **多时区自由切换与偏好记忆**：默认使用当前系统时区（下拉列表中特别标注「当前系统」），手动切换精度或时区后通过 Lukit SDK 自动持久化记住偏好。\n- **宿主输入智能路由**：在 Lukit 主搜索框输入 10~19 位时间戳或常见日期时间字符串（支持 `Z` 与 `±HH:MM` 偏移）即可直接唤起并自动识别精度填入转换，且不覆盖用户持久化的默认精度。\n- **点击即复制与 Fluent 日历选择器**：全结果区支持鼠标点击或键盘 `Enter` / `Space` 一键复制并弹出 Fluent Toast；日期时间输入支持手动编辑与自绘防裁剪日历时间弹窗。",
-        "sha256": "76477d1c9f96f948debac85d591bc199b5d408c5bd134f6d5cb8d9d20e727d25",
-        "size": "121 KB"
+        "sha256": "0f7605c9e6675a9c3247d4ecab892d9185d8728d1b4dc173083f6760621dc683",
+        "size": "124 KB"
       },
       "mediaCache": {
-        "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.1.2/assets/preview-light.png": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.2.0/assets/preview-light.png": {
           "full": "shot-1.webp",
           "thumb": "shot-1-thumb.webp"
         },
-        "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.1.2/assets/preview-dark.png": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.2.0/assets/preview-dark.png": {
           "full": "shot-2.webp",
           "thumb": "shot-2-thumb.webp"
         },
-        "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.1.2/assets/preview-picker.png": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.2.0/assets/preview-picker.png": {
           "full": "shot-3.webp",
           "thumb": "shot-3-thumb.webp"
         }
