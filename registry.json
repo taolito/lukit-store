@@ -21,6 +21,11 @@
       "id": "translate",
       "repo": "taolito/lukit-plugin-translate",
       "category": "productivity"
+    },
+    {
+      "id": "calculator",
+      "repo": "taolito/lukit-plugin-calculator",
+      "category": "productivity"
     }
   ]
 }
