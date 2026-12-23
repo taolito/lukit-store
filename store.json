@@ -1,18 +1,18 @@
 {
   "name": "Lukit 官方社区源",
   "schemaVersion": 3,
-  "updatedAt": "2026-12-23T02:24:17Z",
+  "updatedAt": "2026-12-23T02:26:20Z",
   "pluginCount": 4,
   "totalDownloads": 70,
   "plugins": [
     {
       "id": "clipboard",
       "name": "剪切板",
-      "version": "0.2.12",
+      "version": "0.2.15",
       "description": "融合多彩实体便签质感与 Fluent 2 柔雾美学的剪切板历史插件，支持主搜索栏直连检索、四边独立抽屉与钉住保窗直接粘贴。",
       "author": "taolito",
-      "downloadUrl": "https://github.com/taolito/lukit-plugin-clipboard/releases/download/v0.2.12/clipboard-v0.2.12.zip",
-      "sha256": "8b6bbbfcd0957c57741a68b15a4a0a3d9d9f1376ae7c03df998c3eb07d030891",
+      "downloadUrl": "https://github.com/taolito/lukit-plugin-clipboard/releases/download/v0.2.15/clipboard-v0.2.15.zip",
+      "sha256": "26dfd19b08260f1053922d2a9ebb87f7cb06c706b80931eb5866b3b61b51f81d",
       "permissions": [
         "clipboardHistory.read",
         "clipboardHistory.write",
@@ -36,16 +36,16 @@
       "repo": "taolito/lukit-plugin-clipboard",
       "repoUrl": "https://github.com/taolito/lukit-plugin-clipboard",
       "homepage": "https://github.com/taolito/lukit-plugin-clipboard",
-      "releaseTag": "v0.2.12",
-      "releaseUrl": "https://github.com/taolito/lukit-plugin-clipboard/releases/tag/v0.2.12",
-      "publishedAt": "2026-12-23T01:42:56Z",
+      "releaseTag": "v0.2.15",
+      "releaseUrl": "https://github.com/taolito/lukit-plugin-clipboard/releases/tag/v0.2.15",
+      "publishedAt": "2026-12-23T02:25:32Z",
       "downloads": 25,
-      "latestReleaseDownloads": 3,
+      "latestReleaseDownloads": 0,
       "stars": 0,
       "detailPath": "details/clipboard.json",
       "detailUrl": "https://raw.githubusercontent.com/taolito/lukit-store/main/details/clipboard.json",
       "category": "productivity",
-      "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-clipboard/v0.2.12/icon.svg"
+      "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-clipboard/v0.2.15/icon.svg"
     },
     {
       "id": "json-editor",
