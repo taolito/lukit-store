@@ -1,9 +1,9 @@
 {
   "name": "Lukit 官方社区源",
   "schemaVersion": 3,
-  "updatedAt": "2026-12-23T01:44:54Z",
+  "updatedAt": "2026-12-23T02:24:17Z",
   "pluginCount": 4,
-  "totalDownloads": 67,
+  "totalDownloads": 70,
   "plugins": [
     {
       "id": "clipboard",
@@ -39,8 +39,8 @@
       "releaseTag": "v0.2.12",
       "releaseUrl": "https://github.com/taolito/lukit-plugin-clipboard/releases/tag/v0.2.12",
       "publishedAt": "2026-12-23T01:42:56Z",
-      "downloads": 22,
-      "latestReleaseDownloads": 0,
+      "downloads": 25,
+      "latestReleaseDownloads": 3,
       "stars": 0,
       "detailPath": "details/clipboard.json",
       "detailUrl": "https://raw.githubusercontent.com/taolito/lukit-store/main/details/clipboard.json",
@@ -50,11 +50,11 @@
     {
       "id": "json-editor",
       "name": "Json编辑器",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "description": "Fluent 2 柔雾风格的 JSON / JSON5 编辑器与序列化工具，支持 Java toString 转 JSON、源码折叠、压缩复制、转义复制、去转义、移除注释、路径提取与树形浏览。",
       "author": "taolito",
-      "downloadUrl": "https://github.com/taolito/lukit-plugin-json-editor/releases/download/v0.2.2/json-editor-v0.2.0.zip",
-      "sha256": "ba7661639a80186a82dbb480c4abf243100bb6be589f93980dfc74e690f3c1a0",
+      "downloadUrl": "https://github.com/taolito/lukit-plugin-json-editor/releases/download/v0.2.2/json-editor-v0.2.1.zip",
+      "sha256": "ecbdd8a93fc2e31d6cdc08bf31fed6bee92f55eedf4652c0916c667be57c73de",
       "permissions": [
         "clipboard.read",
         "clipboard.write",
@@ -62,7 +62,7 @@
         "sync.write",
         "theme.get"
       ],
-      "size": "34 KB",
+      "size": "33 KB",
       "cmds": [
         "Json编辑器",
         "json",
@@ -97,7 +97,7 @@
       "homepage": "https://github.com/taolito/lukit-plugin-json-editor",
       "releaseTag": "v0.2.2",
       "releaseUrl": "https://github.com/taolito/lukit-plugin-json-editor/releases/tag/v0.2.2",
-      "publishedAt": "2026-12-23T01:44:22Z",
+      "publishedAt": "2026-12-23T02:23:43Z",
       "downloads": 10,
       "latestReleaseDownloads": 0,
       "stars": 0,
