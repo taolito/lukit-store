@@ -64,10 +64,10 @@
       }
     },
     "json-editor": {
-      "assetId": 915167186,
-      "assetUpdatedAt": "2026-12-21T10:02:45Z",
-      "downloadUrl": "https://github.com/taolito/lukit-plugin-json-editor/releases/download/v0.2.0/json-editor-v0.2.0.zip",
-      "releaseTag": "v0.2.0",
+      "assetId": 925087791,
+      "assetUpdatedAt": "2026-12-23T01:44:22Z",
+      "downloadUrl": "https://github.com/taolito/lukit-plugin-json-editor/releases/download/v0.2.2/json-editor-v0.2.0.zip",
+      "releaseTag": "v0.2.2",
       "pkgMeta": {
         "name": "Json编辑器",
         "version": "0.2.0",
@@ -109,7 +109,7 @@
           "^\\s*\\[\\s*[A-Za-z_$][\\w$.]*(?:@[0-9a-fA-F]+)?\\s*[\\(\\{][\\s\\S]*=[\\s\\S]*[\\)\\}][\\s\\S]*\\]\\s*$",
           "^\\s*\\[\\s*\\{\\s*[^\\{\\}\\[\\]:,\\\"'=\\s][^\\{\\}\\[\\]:,=]*=[\\s\\S]*\\}\\s*(?:,[\\s\\S]*)?\\]\\s*$"
         ],
-        "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-json-editor/v0.2.0/icon.svg",
+        "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-json-editor/v0.2.2/icon.svg",
         "screenshots": [
           "docs/preview-main.png",
           "docs/preview-tree.png",
@@ -129,15 +129,15 @@
         "size": "34 KB"
       },
       "mediaCache": {
-        "https://raw.githubusercontent.com/taolito/lukit-plugin-json-editor/v0.2.0/docs/preview-main.png": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugin-json-editor/v0.2.2/docs/preview-main.png": {
           "full": "shot-1.webp",
           "thumb": "shot-1-thumb.webp"
         },
-        "https://raw.githubusercontent.com/taolito/lukit-plugin-json-editor/v0.2.0/docs/preview-tree.png": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugin-json-editor/v0.2.2/docs/preview-tree.png": {
           "full": "shot-2.webp",
           "thumb": "shot-2-thumb.webp"
         },
-        "https://raw.githubusercontent.com/taolito/lukit-plugin-json-editor/v0.2.0/docs/preview-settings.png": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugin-json-editor/v0.2.2/docs/preview-settings.png": {
           "full": "shot-3.webp",
           "thumb": "shot-3-thumb.webp"
         }

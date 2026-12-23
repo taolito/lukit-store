@@ -1,7 +1,7 @@
 {
   "name": "Lukit 官方社区源",
   "schemaVersion": 3,
-  "updatedAt": "2026-12-23T01:43:25Z",
+  "updatedAt": "2026-12-23T01:44:54Z",
   "pluginCount": 4,
   "totalDownloads": 67,
   "plugins": [
@@ -53,7 +53,7 @@
       "version": "0.2.0",
       "description": "Fluent 2 柔雾风格的 JSON / JSON5 编辑器与序列化工具，支持 Java toString 转 JSON、源码折叠、压缩复制、转义复制、去转义、移除注释、路径提取与树形浏览。",
       "author": "taolito",
-      "downloadUrl": "https://github.com/taolito/lukit-plugin-json-editor/releases/download/v0.2.0/json-editor-v0.2.0.zip",
+      "downloadUrl": "https://github.com/taolito/lukit-plugin-json-editor/releases/download/v0.2.2/json-editor-v0.2.0.zip",
       "sha256": "ba7661639a80186a82dbb480c4abf243100bb6be589f93980dfc74e690f3c1a0",
       "permissions": [
         "clipboard.read",
@@ -95,16 +95,16 @@
       "repo": "taolito/lukit-plugin-json-editor",
       "repoUrl": "https://github.com/taolito/lukit-plugin-json-editor",
       "homepage": "https://github.com/taolito/lukit-plugin-json-editor",
-      "releaseTag": "v0.2.0",
-      "releaseUrl": "https://github.com/taolito/lukit-plugin-json-editor/releases/tag/v0.2.0",
-      "publishedAt": "2026-12-21T10:02:45Z",
+      "releaseTag": "v0.2.2",
+      "releaseUrl": "https://github.com/taolito/lukit-plugin-json-editor/releases/tag/v0.2.2",
+      "publishedAt": "2026-12-23T01:44:22Z",
       "downloads": 10,
-      "latestReleaseDownloads": 3,
+      "latestReleaseDownloads": 0,
       "stars": 0,
       "detailPath": "details/json-editor.json",
       "detailUrl": "https://raw.githubusercontent.com/taolito/lukit-store/main/details/json-editor.json",
       "category": "dev",
-      "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-json-editor/v0.2.0/icon.svg"
+      "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-json-editor/v0.2.2/icon.svg"
     },
     {
       "id": "timestamp-converter",
