@@ -2,13 +2,13 @@
   "version": 1,
   "plugins": {
     "clipboard": {
-      "assetId": 913684131,
-      "assetUpdatedAt": "2026-12-21T02:52:05Z",
-      "downloadUrl": "https://github.com/taolito/lukit-plugin-clipboard/releases/download/v0.2.10/clipboard-v0.2.10.zip",
-      "releaseTag": "v0.2.10",
+      "assetId": 925082199,
+      "assetUpdatedAt": "2026-12-23T01:42:55Z",
+      "downloadUrl": "https://github.com/taolito/lukit-plugin-clipboard/releases/download/v0.2.12/clipboard-v0.2.12.zip",
+      "releaseTag": "v0.2.12",
       "pkgMeta": {
         "name": "剪切板",
-        "version": "0.2.10",
+        "version": "0.2.12",
         "description": "融合多彩实体便签质感与 Fluent 2 柔雾美学的剪切板历史插件，支持主搜索栏直连检索、四边独立抽屉与钉住保窗直接粘贴。",
         "author": "taolito",
         "permissions": [
@@ -30,34 +30,34 @@
           "cb"
         ],
         "regexCmds": [],
-        "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-clipboard/v0.2.10/icon.svg",
+        "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-clipboard/v0.2.12/icon.svg",
         "screenshots": [
           "docs/preview-main.webp",
           "docs/preview-edge.webp",
           "docs/preview-settings.webp"
         ],
         "highlights": [
-          "多彩实体便签质感：6 色柔和纸色、顶部胶带条与右下角折角，自动识别文本 / 代码 / 链接 / 色值 / 图片 / 文件",
+          "多彩实体便签质感：支持在设置中为文本 / 代码 / 链接 / 色值 / 图片 / 文件自定义配色并一键恢复默认",
+          "单击复制 + 独立输入按钮：点击便签直接复制，悬浮点击输入按钮即可直输到光标处（支持钉住保窗粘贴）",
           "主界面 + 四边独立抽屉：主搜索栏直连检索，独立窗口支持上 / 右 / 下 / 左四边自动横纵排布与全局快捷键呼出",
-          "钉住保窗直接粘贴：钉住主界面或独立抽屉时点击便签即可直接输入到光标处，且会话内锁定卡片顺序不乱跳",
           "零延迟原生事件同步：对接 Lukit 原生剪贴板与生命周期事件，外部新复制实时置顶，退出重进自动恢复真实排序",
-          "深浅主题无缝跟随：自动同步 Lukit 深浅色模式与 Mica / Acrylic 材质，零额外外观配置负担",
-          "零依赖纯离线运行：支持手动新建便签、自定义纸色与置顶、二步安全清空及云端配置同步"
+          "深浅主题无缝跟随：自动同步 Lukit 深浅色模式与表面材质，零额外外观配置负担",
+          "高性能渐进渲染：支持分批渲染、视口懒加载缩略图与零重绘键盘导航，百条历史流畅不卡顿"
         ],
         "detailDescription": "## 插件简介\n\n**剪切板（`clipboard`）** 是一款专为 Lukit 打造的零依赖、纯离线多彩便签剪切板插件。它将日常高频使用的剪贴板历史整理为一张张触感温和的实体便签纸，兼顾键盘极速检索与多条目连续粘贴效率。\n\n## 核心特性\n\n- **多彩实体便签墙**：内置柠黄、樱粉、薄荷、晴蓝、薰衣草、暖杏 6 种纸色，自动识别 **文本、代码、链接、HEX/RGB 色值、图片缩略图与文件路径**，悬浮即可换色、置顶或删除。\n- **主界面 + 四边独立抽屉**：默认在 Lukit 主搜索栏下方展开，输入关键词实时联动筛选；也可一键或通过全局快捷键从屏幕 **上 / 右 / 下 / 左** 任意边缘滑出独立便签抽屉（左右纵向排布，上下横向排布）。\n- **钉住保窗直接粘贴**：开启「复制时同时输入」并钉住窗口后，点击便签会直接粘贴到当前光标所在输入框且不收起窗口；当前会话内已点击的卡片顺序保持稳定，外部新复制依然实时置顶，退出重进后自动恢复系统真实顺序。\n- **精细化交互设置**：内嵌 WinUI 3 设置面板并自动经 `sync.read/write` 同步，支持配置复制后自动关闭、复制时同时输入、独立界面呼出方向与全局快捷键、清空时是否保留置顶便签及按类型自动配纸色。\n\n## 常用操作\n\n- 在 Lukit 搜索框输入 `剪切板`、`剪贴板`、`便签` 或 `cb` 快速进入\n- 使用方向键 `↑↓←→` 选卡、`Enter` 或 `Ctrl+1~9` 极速粘贴、`Esc` 返回或退出",
-        "sha256": "ace0fb21158ad59ac2a02c58fdfc417ccbf6bcf952bd424e3310d5d5b9d6d296",
+        "sha256": "8b6bbbfcd0957c57741a68b15a4a0a3d9d9f1376ae7c03df998c3eb07d030891",
         "size": "178 KB"
       },
       "mediaCache": {
-        "https://raw.githubusercontent.com/taolito/lukit-plugin-clipboard/v0.2.10/docs/preview-main.webp": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugin-clipboard/v0.2.12/docs/preview-main.webp": {
           "full": "shot-1.webp",
           "thumb": "shot-1-thumb.webp"
         },
-        "https://raw.githubusercontent.com/taolito/lukit-plugin-clipboard/v0.2.10/docs/preview-edge.webp": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugin-clipboard/v0.2.12/docs/preview-edge.webp": {
           "full": "shot-2.webp",
           "thumb": "shot-2-thumb.webp"
         },
-        "https://raw.githubusercontent.com/taolito/lukit-plugin-clipboard/v0.2.10/docs/preview-settings.webp": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugin-clipboard/v0.2.12/docs/preview-settings.webp": {
           "full": "shot-3.webp",
           "thumb": "shot-3-thumb.webp"
         }
