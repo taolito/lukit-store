@@ -2,8 +2,8 @@
   "version": 1,
   "plugins": {
     "clipboard": {
-      "assetId": 926677046,
-      "assetUpdatedAt": "2026-12-23T08:08:46Z",
+      "assetId": 926727526,
+      "assetUpdatedAt": "2026-12-23T08:20:06Z",
       "downloadUrl": "https://github.com/taolito/lukit-plugin-clipboard/releases/download/v0.3.0/clipboard-v0.3.0.zip",
       "releaseTag": "v0.3.0",
       "pkgMeta": {
