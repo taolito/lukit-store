@@ -1,9 +1,9 @@
 {
   "name": "Lukit 官方社区源",
   "schemaVersion": 3,
-  "updatedAt": "2026-12-23T02:26:20Z",
+  "updatedAt": "2026-12-23T04:48:43Z",
   "pluginCount": 4,
-  "totalDownloads": 70,
+  "totalDownloads": 75,
   "plugins": [
     {
       "id": "clipboard",
@@ -39,8 +39,8 @@
       "releaseTag": "v0.2.15",
       "releaseUrl": "https://github.com/taolito/lukit-plugin-clipboard/releases/tag/v0.2.15",
       "publishedAt": "2026-12-23T02:25:32Z",
-      "downloads": 25,
-      "latestReleaseDownloads": 0,
+      "downloads": 27,
+      "latestReleaseDownloads": 2,
       "stars": 0,
       "detailPath": "details/clipboard.json",
       "detailUrl": "https://raw.githubusercontent.com/taolito/lukit-store/main/details/clipboard.json",
@@ -98,8 +98,8 @@
       "releaseTag": "v0.2.2",
       "releaseUrl": "https://github.com/taolito/lukit-plugin-json-editor/releases/tag/v0.2.2",
       "publishedAt": "2026-12-23T02:23:43Z",
-      "downloads": 10,
-      "latestReleaseDownloads": 0,
+      "downloads": 13,
+      "latestReleaseDownloads": 3,
       "stars": 0,
       "detailPath": "details/json-editor.json",
       "detailUrl": "https://raw.githubusercontent.com/taolito/lukit-store/main/details/json-editor.json",
