@@ -1,9 +1,9 @@
 {
   "name": "Lukit 官方社区源",
   "schemaVersion": 3,
-  "updatedAt": "2026-12-23T04:48:43Z",
+  "updatedAt": "2026-12-23T08:07:06Z",
   "pluginCount": 4,
-  "totalDownloads": 75,
+  "totalDownloads": 72,
   "plugins": [
     {
       "id": "clipboard",
@@ -149,17 +149,16 @@
     {
       "id": "translate",
       "name": "翻译",
-      "version": "0.1.7",
+      "version": "0.2.0",
       "description": "极简双向自动翻译插件：在 Lukit 宿主输入框输入即译，内置 13 款国内外免费与付费 API，支持自定义母语/目标语言与密钥加密存储。",
       "author": "taolito",
-      "downloadUrl": "https://github.com/taolito/lukit-plugin-translate/releases/download/v0.2.1/translate-v0.1.7.zip",
-      "sha256": "a8535715853d7e0154ba7894c262a1f81903634089a357c20a0019ce7af817ab",
+      "downloadUrl": "https://github.com/taolito/lukit-plugin-translate/releases/download/v0.2.0/translate-v0.2.0.zip",
+      "sha256": "3dd034fd57aa5c5f57e13870cfd4bda7547764925f16eebc9fccc7827d946112",
       "permissions": [
         "clipboard.read",
         "clipboard.write",
         "window.hideAndPaste",
         "shell.openExternal",
-        "ui.notify",
         "theme.get",
         "fs.read",
         "fs.write",
@@ -190,7 +189,7 @@
         "http.fetch:openrouter.ai",
         "http.fetch:generativelanguage.googleapis.com"
       ],
-      "size": "235 KB",
+      "size": "236 KB",
       "cmds": [
         "translate",
         "fanyi",
@@ -202,11 +201,11 @@
       "repo": "taolito/lukit-plugin-translate",
       "repoUrl": "https://github.com/taolito/lukit-plugin-translate",
       "homepage": "https://github.com/taolito/lukit-plugin-translate",
-      "releaseTag": "v0.2.1",
-      "releaseUrl": "https://github.com/taolito/lukit-plugin-translate/releases/tag/v0.2.1",
-      "publishedAt": "2026-12-23T00:44:49Z",
-      "downloads": 23,
-      "latestReleaseDownloads": 3,
+      "releaseTag": "v0.2.0",
+      "releaseUrl": "https://github.com/taolito/lukit-plugin-translate/releases/tag/v0.2.0",
+      "publishedAt": "2026-12-23T08:06:32Z",
+      "downloads": 20,
+      "latestReleaseDownloads": 0,
       "stars": 0,
       "detailPath": "details/translate.json",
       "detailUrl": "https://raw.githubusercontent.com/taolito/lukit-store/main/details/translate.json",
