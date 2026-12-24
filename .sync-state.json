@@ -220,6 +220,81 @@
         }
       }
     },
+    "qrcode": {
+      "assetId": 933314712,
+      "assetUpdatedAt": "2026-12-24T08:33:30Z",
+      "downloadUrl": "https://github.com/taolito/lukit-plugin-qrcode/releases/download/v0.1.7/qrcode-v0.1.7.zip",
+      "releaseTag": "v0.1.7",
+      "pkgMeta": {
+        "name": "二维码",
+        "version": "0.1.7",
+        "description": "二维码与文本双向转换，支持链接与原图文件匹配、点击选图及多屏框选截图解析",
+        "author": "taolito",
+        "permissions": [
+          "clipboard.read",
+          "clipboard.write",
+          "clipboard.readImage",
+          "clipboard.writeImage",
+          "dialog.openFile",
+          "dialog.saveFile",
+          "screen.capture",
+          "shell.openExternal",
+          "storage.read",
+          "storage.write",
+          "window.create",
+          "window.overlay",
+          "theme.get",
+          "notification.send"
+        ],
+        "cmds": [
+          "qr",
+          "qrcode",
+          "erweima",
+          "ewm",
+          "二维码",
+          "生成二维码",
+          "解析二维码",
+          "截图扫码",
+          "截图解析",
+          "屏幕扫码",
+          "扫码",
+          "jietu",
+          "saoma"
+        ],
+        "regexCmds": [
+          "^(?:https?://[^\\s/$.?#][^\\s]*|www\\.[^\\s/$.?#][^\\s]*)$"
+        ],
+        "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-qrcode/v0.1.7/icon.svg",
+        "screenshots": [
+          "assets/preview-main.png",
+          "assets/preview-parse.png",
+          "assets/preview-capture.png"
+        ],
+        "highlights": [
+          "链接、原图文件与剪贴板截图自动匹配解析",
+          "文本与二维码左右双栏实时双向转换",
+          "支持多显示器与高 DPI 全屏框选截图扫码",
+          "纯离线本地编解码，零网络依赖"
+        ],
+        "detailDescription": "专为 Lukit 打造的 Fluent 2 二维码解析与生成工具，基于 Lukit SDK v0.2.6，全程离线本地处理，零数据外传。\n\n- **智能匹配**：输入或粘贴正常链接（`http://`、`https://`、`www.`）自动匹配并生成二维码；粘贴剪贴板图片或拖入/复制图片文件直接读取原图分辨率解析。\n- **双向转换**：左侧编辑文字或链接实时重绘二维码（支持 L/M/Q/H 纠错等级、复制图片与保存高清 PNG）；右侧点击二维码区域选图、拖入图片或 `Ctrl+V` 粘贴即可解析回填文本。\n- **多屏截图解析**：支持点击「截图解析」或在启动器输入「截图扫码」进入跨多显示器、高 DPI 像素对齐的全屏框选截图并自动识别二维码。",
+        "sha256": "7f1a37ffc4003e6ca6f4d4950d403b7326a88b4179ecd092859a93540d039642",
+        "size": "152 KB"
+      },
+      "mediaCache": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugin-qrcode/v0.1.7/assets/preview-main.png": {
+          "full": "shot-1.webp",
+          "thumb": "shot-1-thumb.webp"
+        },
+        "https://raw.githubusercontent.com/taolito/lukit-plugin-qrcode/v0.1.7/assets/preview-parse.png": {
+          "full": "shot-2.webp",
+          "thumb": "shot-2-thumb.webp"
+        },
+        "https://raw.githubusercontent.com/taolito/lukit-plugin-qrcode/v0.1.7/assets/preview-capture.png": {
+          "full": "shot-3.webp",
+          "thumb": "shot-3-thumb.webp"
+        }
+      }
+    },
     "timestamp-converter": {
       "assetId": 932119645,
       "assetUpdatedAt": "2026-12-24T03:36:22Z",
