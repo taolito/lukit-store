@@ -1,18 +1,18 @@
 {
   "name": "Lukit 官方社区源",
   "schemaVersion": 3,
-  "updatedAt": "2026-12-23T13:06:57Z",
+  "updatedAt": "2026-12-24T03:17:08Z",
   "pluginCount": 5,
   "totalDownloads": 89,
   "plugins": [
     {
       "id": "calculator",
       "name": "计算器",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "description": "Fluent 2 多行算式计算器，支持实时预览、Ctrl/Shift 多选求和，以及分隔数字一键转算式求和/求平均。",
       "author": "taolito",
-      "downloadUrl": "https://github.com/taolito/lukit-plugin-calculator/releases/download/v0.2.2/calculator-v0.2.2.zip",
-      "sha256": "3237873ebddcbace3f2fa72b36c4f42a9d7ebde219ceb0e4ee906941e55c2950",
+      "downloadUrl": "https://github.com/taolito/lukit-plugin-calculator/releases/download/v0.2.3/calculator-v0.2.3.zip",
+      "sha256": "a4df259ed1f2108ce93bc44c36a1580e3cce649a0d6202a29ce17ce33ce67fda",
       "permissions": [
         "clipboard.read",
         "clipboard.write",
@@ -52,16 +52,16 @@
       "repo": "taolito/lukit-plugin-calculator",
       "repoUrl": "https://github.com/taolito/lukit-plugin-calculator",
       "homepage": "https://github.com/taolito/lukit-plugin-calculator",
-      "releaseTag": "v0.2.2",
-      "releaseUrl": "https://github.com/taolito/lukit-plugin-calculator/releases/tag/v0.2.2",
-      "publishedAt": "2026-12-23T08:25:37Z",
+      "releaseTag": "v0.2.3",
+      "releaseUrl": "https://github.com/taolito/lukit-plugin-calculator/releases/tag/v0.2.3",
+      "publishedAt": "2026-12-24T03:16:19Z",
       "downloads": 3,
-      "latestReleaseDownloads": 3,
+      "latestReleaseDownloads": 0,
       "stars": 0,
       "detailPath": "details/calculator.json",
       "detailUrl": "https://raw.githubusercontent.com/taolito/lukit-store/main/details/calculator.json",
       "category": "productivity",
-      "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-calculator/v0.2.2/icon.svg"
+      "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-calculator/v0.2.3/icon.svg"
     },
     {
       "id": "clipboard",
