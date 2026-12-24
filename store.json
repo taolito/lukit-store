@@ -1,9 +1,9 @@
 {
   "name": "Lukit 官方社区源",
   "schemaVersion": 3,
-  "updatedAt": "2026-12-24T03:17:08Z",
+  "updatedAt": "2026-12-24T03:36:53Z",
   "pluginCount": 5,
-  "totalDownloads": 89,
+  "totalDownloads": 91,
   "plugins": [
     {
       "id": "calculator",
@@ -55,8 +55,8 @@
       "releaseTag": "v0.2.3",
       "releaseUrl": "https://github.com/taolito/lukit-plugin-calculator/releases/tag/v0.2.3",
       "publishedAt": "2026-12-24T03:16:19Z",
-      "downloads": 3,
-      "latestReleaseDownloads": 0,
+      "downloads": 5,
+      "latestReleaseDownloads": 2,
       "stars": 0,
       "detailPath": "details/calculator.json",
       "detailUrl": "https://raw.githubusercontent.com/taolito/lukit-store/main/details/calculator.json",
@@ -167,11 +167,11 @@
     {
       "id": "timestamp-converter",
       "name": "时间戳转换",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "description": "Windows 11 Fluent Design 风格的高精度时间戳与日期时间双向转换工具，支持秒 / 毫秒 / 纳秒零精度丢失转换与多时区切换",
       "author": "taolito",
-      "downloadUrl": "https://github.com/taolito/lukit-plugin-timestamp-converter/releases/download/v0.2.0/timestamp-converter-v0.2.0.zip",
-      "sha256": "0f7605c9e6675a9c3247d4ecab892d9185d8728d1b4dc173083f6760621dc683",
+      "downloadUrl": "https://github.com/taolito/lukit-plugin-timestamp-converter/releases/download/v0.2.1/timestamp-converter-v0.2.1.zip",
+      "sha256": "d542744d8913d71a4ff4d955d26a1982493a473b88a260fb6755335592685467",
       "permissions": [
         "clipboard.write",
         "theme.get",
@@ -192,16 +192,16 @@
       "repo": "taolito/lukit-plugin-timestamp-converter",
       "repoUrl": "https://github.com/taolito/lukit-plugin-timestamp-converter",
       "homepage": "https://github.com/taolito/lukit-plugin-timestamp-converter",
-      "releaseTag": "v0.2.0",
-      "releaseUrl": "https://github.com/taolito/lukit-plugin-timestamp-converter/releases/tag/v0.2.0",
-      "publishedAt": "2026-12-23T08:07:18Z",
+      "releaseTag": "v0.2.1",
+      "releaseUrl": "https://github.com/taolito/lukit-plugin-timestamp-converter/releases/tag/v0.2.1",
+      "publishedAt": "2026-12-24T03:36:23Z",
       "downloads": 16,
-      "latestReleaseDownloads": 4,
+      "latestReleaseDownloads": 0,
       "stars": 0,
       "detailPath": "details/timestamp-converter.json",
       "detailUrl": "https://raw.githubusercontent.com/taolito/lukit-store/main/details/timestamp-converter.json",
       "category": "dev",
-      "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.2.0/icon.svg"
+      "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.2.1/icon.svg"
     },
     {
       "id": "translate",

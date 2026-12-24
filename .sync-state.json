@@ -221,13 +221,13 @@
       }
     },
     "timestamp-converter": {
-      "assetId": 926670311,
-      "assetUpdatedAt": "2026-12-23T08:07:17Z",
-      "downloadUrl": "https://github.com/taolito/lukit-plugin-timestamp-converter/releases/download/v0.2.0/timestamp-converter-v0.2.0.zip",
-      "releaseTag": "v0.2.0",
+      "assetId": 932119645,
+      "assetUpdatedAt": "2026-12-24T03:36:22Z",
+      "downloadUrl": "https://github.com/taolito/lukit-plugin-timestamp-converter/releases/download/v0.2.1/timestamp-converter-v0.2.1.zip",
+      "releaseTag": "v0.2.1",
       "pkgMeta": {
         "name": "时间戳转换",
-        "version": "0.2.0",
+        "version": "0.2.1",
         "description": "Windows 11 Fluent Design 风格的高精度时间戳与日期时间双向转换工具，支持秒 / 毫秒 / 纳秒零精度丢失转换与多时区切换",
         "author": "taolito",
         "permissions": [
@@ -246,7 +246,7 @@
           "^\\s*-?\\d{10,19}\\s*$",
           "^\\s*\\d{4}[-/]\\d{1,2}[-/]\\d{1,2}(?:[T\\s]\\d{1,2}:\\d{2}(?::\\d{2}(?:\\.\\d{1,9})?)?(?:Z|z|[+-]\\d{2}:?\\d{2})?)?\\s*$"
         ],
-        "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.2.0/icon.svg",
+        "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.2.1/icon.svg",
         "screenshots": [
           "assets/preview-light.png",
           "assets/preview-dark.png",
@@ -259,20 +259,20 @@
           "自绘 Fluent 时区下拉（标注当前系统时区）与防裁剪日历时间选择器",
           "支持关键词与正则直接唤起并智能路由，全结果区点击即复制"
         ],
-        "detailDescription": "专为 Lukit 打造的 Windows 11 Fluent Design 风格高精度时间戳转换插件，基于 `@taolito/lukit-plugin-sdk` 开发，兼顾极速唤起与零精度丢失体验：\n\n- **BigInt 零精度丢失**：全面采用 `BigInt` 处理秒（`s`）、毫秒（`ms`）与 19 位纳秒（`ns`）双向换算，完整展示 29 位日期时间不截断、不丢位。\n- **全局精度联动与自动对齐**：顶部切换 `秒 / 毫秒 / 纳秒` 时联动全部模块，自动将已输入时间戳与日期时间的低位舍去或补零（毫秒固定保留 `.000`，纳秒固定保留 `.000000000`）。\n- **多时区自由切换与偏好记忆**：默认使用当前系统时区（下拉列表中特别标注「当前系统」），手动切换精度或时区后通过 Lukit SDK 自动持久化记住偏好。\n- **宿主输入智能路由**：在 Lukit 主搜索框输入 10~19 位时间戳或常见日期时间字符串（支持 `Z` 与 `±HH:MM` 偏移）即可直接唤起并自动识别精度填入转换，且不覆盖用户持久化的默认精度。\n- **点击即复制与 Fluent 日历选择器**：全结果区支持鼠标点击或键盘 `Enter` / `Space` 一键复制并弹出 Fluent Toast；日期时间输入支持手动编辑与自绘防裁剪日历时间弹窗。",
-        "sha256": "0f7605c9e6675a9c3247d4ecab892d9185d8728d1b4dc173083f6760621dc683",
+        "detailDescription": "专为 Lukit 打造的 Windows 11 Fluent Design 风格高精度时间戳转换插件，基于 `@taolito/lukit-plugin-sdk` 开发，兼顾极速唤起与零精度丢失体验：\n\n- **BigInt 零精度丢失**：全面采用 `BigInt` 处理秒（`s`）、毫秒（`ms`）与 19 位纳秒（`ns`）双向换算，完整展示 29 位日期时间不截断、不丢位。\n- **全局精度联动与自动对齐**：顶部切换 `秒 / 毫秒 / 纳秒` 时联动全部模块，自动将已输入时间戳与日期时间的低位舍去或补零（毫秒固定保留 `.000`，纳秒固定保留 `.000000000`）。\n- **多时区自由切换与偏好记忆**：默认使用当前系统时区（下拉列表中特别标注「当前系统」），手动切换精度或时区后通过 Lukit SDK 自动持久化记住偏好。\n- **宿主输入智能路由**：在 Lukit 主搜索框输入 10~19 位时间戳或常见日期时间字符串（支持 `Z` 与 `±HH:MM` 偏移）即可直接唤起并自动识别精度填入转换，且不覆盖用户持久化的默认精度。\n- **点击即复制与 Fluent 日历选择器**：全结果区支持鼠标点击或键盘 `Enter` / `Space` 一键复制；日期时间输入支持手动编辑与自绘防裁剪日历时间弹窗。",
+        "sha256": "d542744d8913d71a4ff4d955d26a1982493a473b88a260fb6755335592685467",
         "size": "124 KB"
       },
       "mediaCache": {
-        "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.2.0/assets/preview-light.png": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.2.1/assets/preview-light.png": {
           "full": "shot-1.webp",
           "thumb": "shot-1-thumb.webp"
         },
-        "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.2.0/assets/preview-dark.png": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.2.1/assets/preview-dark.png": {
           "full": "shot-2.webp",
           "thumb": "shot-2-thumb.webp"
         },
-        "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.2.0/assets/preview-picker.png": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugin-timestamp-converter/v0.2.1/assets/preview-picker.png": {
           "full": "shot-3.webp",
           "thumb": "shot-3-thumb.webp"
         }
