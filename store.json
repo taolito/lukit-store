@@ -1,9 +1,9 @@
 {
   "name": "Lukit 官方社区源",
   "schemaVersion": 3,
-  "updatedAt": "2026-12-24T08:55:12Z",
+  "updatedAt": "2026-12-24T13:15:21Z",
   "pluginCount": 6,
-  "totalDownloads": 102,
+  "totalDownloads": 104,
   "plugins": [
     {
       "id": "calculator",
@@ -213,8 +213,8 @@
       "releaseTag": "v0.1.7",
       "releaseUrl": "https://github.com/taolito/lukit-plugin-qrcode/releases/tag/v0.1.7",
       "publishedAt": "2026-12-24T08:33:31Z",
-      "downloads": 2,
-      "latestReleaseDownloads": 2,
+      "downloads": 4,
+      "latestReleaseDownloads": 4,
       "stars": 0,
       "detailPath": "details/qrcode.json",
       "detailUrl": "https://raw.githubusercontent.com/taolito/lukit-store/main/details/qrcode.json",
