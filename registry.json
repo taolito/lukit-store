@@ -26,6 +26,11 @@
       "id": "calculator",
       "repo": "taolito/lukit-plugin-calculator",
       "category": "productivity"
+    },
+    {
+      "id": "qrcode",
+      "repo": "taolito/lukit-plugin-qrcode",
+      "category": "productivity"
     }
   ]
 }
