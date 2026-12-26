@@ -31,6 +31,11 @@
       "id": "qrcode",
       "repo": "taolito/lukit-plugin-qrcode",
       "category": "productivity"
+    },
+    {
+      "id": "lukit-plugin-monitor",
+      "repo": "taolito/lukit-plugin-monitor",
+      "category": "productivity"
     }
   ]
 }
