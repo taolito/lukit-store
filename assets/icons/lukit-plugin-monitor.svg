@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0F1F2E"/>
+      <stop offset="55%" stop-color="#0B3B49"/>
+      <stop offset="100%" stop-color="#0D6E6E"/>
+    </linearGradient>
+    <linearGradient id="ringGrad" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#2DD4BF"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+    <linearGradient id="upGrad" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#7DD3FC"/>
+    </linearGradient>
+    <linearGradient id="downGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#6EE7B7"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Fluent 2 Rounded Squircle Base -->
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#bgGrad)"/>
+  <rect x="7" y="7" width="114" height="114" rx="27" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+
+  <!-- Subtle Speedometer Gauge Arc (Top) -->
+  <path d="M 30 78 A 38 38 0 1 1 98 78" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="7" stroke-linecap="round"/>
+  <path d="M 30 78 A 38 38 0 0 1 92 40" fill="none" stroke="url(#ringGrad)" stroke-width="7" stroke-linecap="round"/>
+
+  <!-- Bi-directional Traffic Speed Arrows (Center) -->
+  <!-- Upload Arrow (Left, Sky Blue) -->
+  <g stroke="url(#upGrad)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <line x1="50" y1="88" x2="50" y2="54"/>
+    <polyline points="39,65 50,54 61,65"/>
+  </g>
+  <!-- Download Arrow (Right, Emerald Green) -->
+  <g stroke="url(#downGrad)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <line x1="78" y1="54" x2="78" y2="88"/>
+    <polyline points="67,77 78,88 89,77"/>
+  </g>
+
+  <!-- Bottom Status Pill Bar -->
+  <rect x="40" y="99" width="48" height="6" rx="3" fill="rgba(255,255,255,0.18)"/>
+  <rect x="40" y="99" width="30" height="6" rx="3" fill="url(#ringGrad)"/>
+</svg>
