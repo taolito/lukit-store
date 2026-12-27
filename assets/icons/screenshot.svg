@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="12" y1="12" x2="116" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F6CBD"/>
+      <stop offset="55%" stop-color="#1D8FE1"/>
+      <stop offset="100%" stop-color="#22C5B8"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="42" y1="42" x2="90" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#DFF6FF"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="url(#bg)"/>
+  <!-- Corner crop brackets -->
+  <path d="M30 48V34C30 31.7909 31.7909 30 34 30H48" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M80 30H94C96.2091 30 98 31.7909 98 34V48" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M98 80V94C98 96.2091 96.2091 98 94 98H80" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M48 98H34C31.7909 98 30 96.2091 30 94V80" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Inner capture lens / pin diamond -->
+  <rect x="44" y="44" width="40" height="40" rx="10" fill="url(#accent)" fill-opacity="0.22" stroke="#FFFFFF" stroke-width="4.5"/>
+  <circle cx="64" cy="64" r="10" fill="#FFFFFF"/>
+  <circle cx="84" cy="44" r="5" fill="#FFE066"/>
+</svg>
