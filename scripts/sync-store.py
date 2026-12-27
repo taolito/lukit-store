@@ -474,6 +474,46 @@ def aggregate_releases(
     return latest_release, latest_asset, total_downloads, latest_release_downloads
 
 
+def parse_iso_datetime(raw: str) -> datetime:
+    cleaned = raw.strip()
+    if not cleaned:
+        raise SyncError("时间字符串不能为空")
+    normalized = cleaned[:-1] + "+00:00" if cleaned.endswith(("Z", "z")) else cleaned
+    try:
+        dt = datetime.fromisoformat(normalized)
+    except ValueError as exc:
+        raise SyncError(f"非法的 ISO-8601 时间格式: {raw!r}") from exc
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc)
+
+
+def resolve_earliest_release_time(
+    releases: list[dict[str, Any]],
+    *,
+    include_prerelease: bool = False,
+) -> str | None:
+    """从历史 Release 中提取最早的有效发布时间（用于首次自动确定 listedAt）。"""
+    candidates: list[tuple[datetime, str]] = []
+    for rel in releases:
+        if not isinstance(rel, dict) or rel.get("draft"):
+            continue
+        if rel.get("prerelease") and not include_prerelease:
+            continue
+        raw_ts = rel.get("published_at") or rel.get("created_at")
+        if not isinstance(raw_ts, str) or not raw_ts.strip():
+            continue
+        try:
+            dt = parse_iso_datetime(raw_ts)
+            candidates.append((dt, raw_ts.strip()))
+        except SyncError:
+            continue
+    if not candidates:
+        return None
+    candidates.sort(key=lambda item: item[0])
+    return candidates[0][1]
+
+
 @dataclass
 class GitHubClient:
     token: str | None = None
@@ -634,9 +674,56 @@ def validate_registry(registry: Any) -> list[dict[str, Any]]:
             ):
                 raise SyncError(f"插件 {plugin_id} 的 highlights 必须为非空字符串数组")
 
+        listed_at = item.get("listedAt")
+        if listed_at is not None:
+            if not isinstance(listed_at, str) or not listed_at.strip():
+                raise SyncError(f"插件 {plugin_id} 的 listedAt 必须为非空 ISO-8601 字符串")
+            parse_iso_datetime(listed_at)
+
+        item_featured = item.get("featured")
+        if item_featured is not None and not isinstance(item_featured, bool):
+            raise SyncError(f"插件 {plugin_id} 的 featured 必须为布尔值")
+
         validated.append(item)
 
+    raw_featured = registry.get("featured")
+    if raw_featured is not None:
+        if not isinstance(raw_featured, list):
+            raise SyncError("registry.json 的 featured 必须为字符串数组")
+        for idx, fid in enumerate(raw_featured):
+            if not isinstance(fid, str) or not fid.strip():
+                raise SyncError(f"registry.json featured[{idx}] 必须为非空插件 ID 字符串")
+            cleaned_fid = fid.strip()
+            validate_plugin_id(cleaned_fid)
+            if cleaned_fid not in seen_ids:
+                raise SyncError(f"registry.json featured 引用了未注册的插件 ID: {cleaned_fid}")
+
     return validated
+
+
+def extract_featured_ids(registry: dict[str, Any], active_ids: set[str]) -> list[str]:
+    """按配置顺序合并顶层 featured 列表与单插件 featured: true 标记，并去重过滤至有效插件。"""
+    result: list[str] = []
+    seen: set[str] = set()
+    raw_featured = registry.get("featured")
+    if isinstance(raw_featured, list):
+        for fid in raw_featured:
+            if not isinstance(fid, str):
+                continue
+            cleaned = fid.strip()
+            if cleaned and cleaned in active_ids and cleaned not in seen:
+                seen.add(cleaned)
+                result.append(cleaned)
+    raw_plugins = registry.get("plugins")
+    if isinstance(raw_plugins, list):
+        for item in raw_plugins:
+            if not isinstance(item, dict) or item.get("featured") is not True:
+                continue
+            pid = str(item.get("id") or "").strip()
+            if pid and pid in active_ids and pid not in seen:
+                seen.add(pid)
+                result.append(pid)
+    return result
 
 
 def can_reuse_cached_state(
@@ -817,6 +904,7 @@ def sync_single_plugin(
     state_entry: dict[str, Any] | None,
     force_download: bool = False,
     *,
+    existing_entry: dict[str, Any] | None = None,
     icons_dir: Path = DEFAULT_ICONS_DIR,
     media_dir: Path = DEFAULT_MEDIA_DIR,
     store_repo: str = DEFAULT_STORE_REPO,
@@ -919,6 +1007,16 @@ def sync_single_plugin(
     detail_path = f"details/{plugin_id}.json"
     detail_url = build_raw_github_url(store_repo, store_branch, detail_path)
     published_at = latest_release.get("published_at") or latest_release.get("created_at")
+    reg_listed_at = reg_item.get("listedAt")
+    state_listed_at = state_entry.get("listedAt") if isinstance(state_entry, dict) else None
+    existing_listed_at = existing_entry.get("listedAt") if isinstance(existing_entry, dict) else None
+    listed_at = (
+        (str(reg_listed_at).strip() if isinstance(reg_listed_at, str) and reg_listed_at.strip() else None)
+        or (str(state_listed_at).strip() if isinstance(state_listed_at, str) and state_listed_at.strip() else None)
+        or (str(existing_listed_at).strip() if isinstance(existing_listed_at, str) and existing_listed_at.strip() else None)
+        or resolve_earliest_release_time(releases, include_prerelease=include_prerelease)
+        or published_at
+    )
     homepage = str(reg_item.get("homepage") or repo_info.get("homepage") or repo_html_url)
     release_url = str(latest_release.get("html_url") or repo_html_url)
 
@@ -940,6 +1038,7 @@ def sync_single_plugin(
         "homepage": homepage,
         "releaseTag": release_tag,
         "releaseUrl": release_url,
+        "listedAt": listed_at,
         "publishedAt": published_at,
         "downloads": total_downloads,
         "latestReleaseDownloads": latest_downloads,
@@ -951,6 +1050,8 @@ def sync_single_plugin(
         list_entry["category"] = reg_item["category"]
     if icon_url:
         list_entry["iconUrl"] = icon_url
+    if reg_item.get("featured") is True:
+        list_entry["featured"] = True
 
     # 按需懒加载的插件详情文档（details/<id>.json）
     detail_doc: dict[str, Any] = {
@@ -958,6 +1059,7 @@ def sync_single_plugin(
         "version": pkg_meta["version"],
         "releaseTag": release_tag,
         "releaseUrl": release_url,
+        "listedAt": listed_at,
         "publishedAt": published_at,
         "repo": repo,
         "repoUrl": repo_html_url,
@@ -992,6 +1094,7 @@ def sync_single_plugin(
         "assetUpdatedAt": latest_asset.get("updated_at"),
         "downloadUrl": download_url,
         "releaseTag": release_tag,
+        "listedAt": listed_at,
         "pkgMeta": persisted_pkg_meta,
         "mediaCache": new_media_cache,
     }
@@ -1061,7 +1164,7 @@ def load_sync_state(state_path: Path) -> dict[str, dict[str, Any]]:
 def store_payload_changed(old_doc: dict[str, Any] | None, new_doc: dict[str, Any]) -> bool:
     if not isinstance(old_doc, dict):
         return True
-    keys = ("name", "schemaVersion", "pluginCount", "totalDownloads", "plugins")
+    keys = ("name", "schemaVersion", "featured", "pluginCount", "totalDownloads", "plugins")
     return any(old_doc.get(k) != new_doc.get(k) for k in keys)
 
 
@@ -1188,6 +1291,7 @@ def main() -> int:
                 client=client,
                 state_entry=state_entry,
                 force_download=args.force_download or args.validate_only,
+                existing_entry=old_store_by_id.get(plugin_id),
                 icons_dir=args.icons_dir,
                 media_dir=args.media_dir,
                 store_repo=args.store_repo,
@@ -1265,10 +1369,13 @@ def main() -> int:
     total_downloads = sum(int(e.get("downloads") or 0) for e in entries)
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
+    featured_ids = extract_featured_ids(registry_doc, active_ids)
+
     new_doc: dict[str, Any] = {
         "name": str(registry_doc["name"]).strip(),
         "schemaVersion": 3,
         "updatedAt": now_iso,
+        "featured": featured_ids,
         "pluginCount": len(entries),
         "totalDownloads": total_downloads,
         "plugins": entries,
