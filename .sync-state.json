@@ -356,14 +356,14 @@
       }
     },
     "screenshot": {
-      "assetId": 950960554,
-      "assetUpdatedAt": "2026-12-27T07:35:23Z",
-      "downloadUrl": "https://github.com/taolito/lukit-plugin-screenshot/releases/download/v0.1.0/lukit-plugin-screenshot-v0.1.39.zip",
-      "releaseTag": "v0.1.0",
+      "assetId": 951918099,
+      "assetUpdatedAt": "2026-12-27T11:36:36Z",
+      "downloadUrl": "https://github.com/taolito/lukit-plugin-screenshot/releases/download/v0.1.40/lukit-plugin-screenshot-v0.1.40.zip",
+      "releaseTag": "v0.1.40",
       "listedAt": "2026-12-27T07:35:24Z",
       "pkgMeta": {
         "name": "截图",
-        "version": "0.1.39",
+        "version": "0.1.40",
         "description": "对标 PixPin 的专业级截图与贴图工具：智能窗口与 UI 控件吸附、取色放大镜、Rust WASM 马赛克/模糊标注、多窗口置顶贴图、离线 OCR 识字、滚动长截图与 GIF 录屏。",
         "author": "taolito",
         "permissions": [
@@ -410,7 +410,7 @@
           "一键复制位图、免授权复制为文件（可直接粘贴进微信/IM/资源管理器）、快速保存与快捷键绑定"
         ],
         "detailDescription": "「截图」是为 Lukit v0.2.28+ 打造的专业级截图与贴图插件，功能全面对标 PixPin。底层核心算法采用 Rust 编译为 32KB 极简 WebAssembly 模块，配合 Lukit 零拷贝截屏帧通道与系统离线 OCR 引擎，在极低内存占用下提供丝滑的桌面截图、标注、贴图、长截图与 GIF 录屏体验。",
-        "sha256": "3885cda1cb538ea6cd2c70a39a06ba01ba9d617c204e841089dc6ffbd27a337e",
+        "sha256": "b2372afd70340a3be8a59522278c7fc7ae63ef0954eaafeb28cfbf4cf320c52a",
         "size": "268 KB"
       },
       "mediaCache": {}
