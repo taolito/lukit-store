@@ -42,6 +42,11 @@
       "id": "lukit-plugin-monitor",
       "repo": "taolito/lukit-plugin-monitor",
       "category": "productivity"
+    },
+    {
+      "id": "screenshot",
+      "repo": "taolito/lukit-plugin-screenshot",
+      "category": "productivity"
     }
   ]
 }
