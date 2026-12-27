@@ -342,6 +342,64 @@ class SyncStoreTests(unittest.TestCase):
         self.assertFalse(sync_store.store_payload_changed(old_doc, new_doc))
         changed_doc = dict(new_doc, totalDownloads=10)
         self.assertTrue(sync_store.store_payload_changed(old_doc, changed_doc))
+        featured_doc = dict(new_doc, featured=["clip"])
+        self.assertTrue(sync_store.store_payload_changed(old_doc, featured_doc))
+
+    def test_validate_registry_featured_and_listed_at(self) -> None:
+        valid_reg = {
+            "name": "Test Store",
+            "featured": ["b-plugin", "a-plugin"],
+            "plugins": [
+                {
+                    "id": "a-plugin",
+                    "repo": "taolito/a",
+                    "listedAt": "2026-12-20T00:00:00Z",
+                },
+                {
+                    "id": "b-plugin",
+                    "repo": "taolito/b",
+                    "featured": True,
+                },
+            ],
+        }
+        sync_store.validate_registry(valid_reg)
+        self.assertEqual(
+            sync_store.extract_featured_ids(valid_reg, {"a-plugin", "b-plugin"}),
+            ["b-plugin", "a-plugin"],
+        )
+
+        bad_featured = dict(valid_reg, featured=["not-exist"])
+        with self.assertRaises(sync_store.SyncError):
+            sync_store.validate_registry(bad_featured)
+
+        bad_listed_at = {
+            "name": "Test Store",
+            "plugins": [{"id": "a-plugin", "repo": "taolito/a", "listedAt": "not-a-date"}],
+        }
+        with self.assertRaises(sync_store.SyncError):
+            sync_store.validate_registry(bad_listed_at)
+
+    def test_listed_at_persists_across_releases(self) -> None:
+        releases = [
+            {
+                "tag_name": "v1.1.0",
+                "draft": False,
+                "prerelease": False,
+                "published_at": "2026-12-26T10:00:00Z",
+                "assets": [],
+            },
+            {
+                "tag_name": "v1.0.0",
+                "draft": False,
+                "prerelease": False,
+                "published_at": "2026-12-20T08:00:00Z",
+                "assets": [],
+            },
+        ]
+        self.assertEqual(
+            sync_store.resolve_earliest_release_time(releases),
+            "2026-12-20T08:00:00Z",
+        )
 
 
 if __name__ == "__main__":

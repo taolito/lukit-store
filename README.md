@@ -36,7 +36,7 @@ lukit-store/
 ## 工作机制与性能优化
 
 1. **两级索引拆分（清单瘦身 + 按需加载）**：
-   - `store.json` / `store.min.json`（`schemaVersion: 3`）仅保留列表页首屏所需轻量字段（`id`、`name`、`version`、`description`、`author`、`category`、`iconUrl`、`downloads`、`size`、`cmds`、`downloadUrl`、`sha256`、`permissions`、`detailPath`、`detailUrl`），并剥离 `assetId`/`assetUpdatedAt` 至 `.sync-state.json`。
+   - `store.json` / `store.min.json`（`schemaVersion: 3`）仅保留列表页首屏所需轻量字段（`id`、`name`、`version`、`description`、`author`、`category`、`iconUrl`、`downloads`、`listedAt`、`publishedAt`、`size`、`cmds`、`downloadUrl`、`sha256`、`permissions`、`detailPath`、`detailUrl`）以及顶层独立维护的 `featured` 精选推荐列表，并剥离 `assetId`/`assetUpdatedAt` 至 `.sync-state.json`。
    - 每个插件的重型介绍与媒体列表（`detailDescription`、`highlights`、`screenshots`、`screenshotThumbs`）按插件拆分至紧凑 JSON `details/<id>.json`，客户端进入详情页时按需加载。
 2. **自定义图标纯 URL 路径（不写 Base64）**：
    - 优先使用 `registry.json` 的 `iconUrl`，其次提取 `manifest.json` 的 `iconUrl` / `icon`。对于相对路径先用 HTTP `HEAD` 探测源仓库 `raw.githubusercontent.com/{repo}/{tag}/{icon}`，可达则直接引用；404 时兜底提取至 `assets/icons/<id>.<ext>`（光栅图自动缩至 ≤128×128 WebP）。
@@ -61,6 +61,11 @@ lukit-store/
   "category": "productivity"
 }
 ```
+
+### 精选推荐与上架时间配置
+
+- **精选推荐（`featured`）**：在 `registry.json` 顶层维护 `"featured": ["clipboard", "translate", ...]`，客户端顶部「精选推荐」横幅将严格按此顺序展示（亦兼容在单条插件记录中设置 `"featured": true`）。
+- **首次上架时间（`listedAt`）**：用于客户端默认综合排序（上架时间冷启动加权 + 对数下载量）与「最新上架」排序。未在 `registry.json` 中显式填写时，同步脚本会自动提取该插件仓库最早的正式 Release 时间并持久化至 `.sync-state.json`，后续发布新版本不会覆盖首次上架时间。
 
 ## 本地运行与测试
 
