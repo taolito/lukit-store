@@ -15,6 +15,16 @@
       "minLength": 1,
       "description": "商店源显示名称"
     },
+    "featured": {
+      "type": "array",
+      "maxItems": 10,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,63}$"
+      },
+      "description": "可选：精选推荐插件 ID 列表（按配置顺序展示在商店顶部精选横幅，必须存在于 plugins 中）"
+    },
     "plugins": {
       "type": "array",
       "description": "已注册的插件列表",
@@ -82,6 +92,16 @@
           "author": {
             "type": "string",
             "description": "可选：覆盖 manifest.json 中的作者显示名"
+          },
+          "listedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "可选：插件首次上架时间（ISO-8601，如 2026-12-23T08:08:47Z）；不填则自动取最早正式 Release 时间并持久化，后续发版不覆盖"
+          },
+          "featured": {
+            "type": "boolean",
+            "default": false,
+            "description": "可选：是否标记为精选推荐（与顶层 featured 列表合并去重，顶层 featured 排序优先）"
           }
         }
       }

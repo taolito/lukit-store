@@ -1,6 +1,12 @@
 {
   "$schema": "./schemas/registry.schema.json",
   "name": "Lukit 官方社区源",
+  "featured": [
+    "clipboard",
+    "translate",
+    "json-editor",
+    "timestamp-converter"
+  ],
   "plugins": [
     {
       "id": "clipboard",
