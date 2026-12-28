@@ -1,14 +1,14 @@
 {
   "$schema": "./schemas/runtimes.schema.json",
   "schemaVersion": 1,
-  "updatedAt": "2026-12-28T02:17:58Z",
+  "updatedAt": "2026-12-28T08:53:32Z",
   "packages": [
     {
       "id": "lukit-ocr-runtime",
       "category": "ocr-runtime",
-      "name": "Lukit OCR 推理运行时 (RapidOCR / ONNX Runtime)",
+      "name": "Lukit OCR 推理运行时 (RapidOCR / ONNX Runtime DirectML)",
       "version": "0.2.0",
-      "description": "独立隔离的本地离线 OCR Sidecar 进程（Windows x64 CPU 推理，含 onnxruntime.dll），空闲自动退出释放全部内存。",
+      "description": "独立隔离的本地离线 OCR Sidecar 进程（Windows x64 DirectML GPU 加速，自动回退 CPU，含 onnxruntime.dll 与 DirectML.dll），空闲自动退出释放全部内存。",
       "platforms": [
         "windows"
       ],
@@ -20,7 +20,8 @@
         "protocolVersion": 1,
         "recommended": true,
         "engine": "rapidocr",
-        "backend": "onnxruntime-cpu",
+        "backend": "onnxruntime-directml",
+        "fallbackBackend": "onnxruntime-cpu",
         "license": "Apache-2.0"
       },
       "files": [
