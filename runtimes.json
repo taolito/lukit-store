@@ -1,0 +1,6 @@
+{
+  "$schema": "./schemas/runtimes.schema.json",
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-27T15:00:00Z",
+  "packages": []
+}

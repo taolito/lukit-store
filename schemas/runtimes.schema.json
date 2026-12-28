@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/taolito/lukit-store/main/schemas/runtimes.schema.json",
+  "title": "Lukit On-Demand Runtimes & Models Manifest",
+  "description": "Lukit 宿主按需下载运行时与本地模型清单（如 OCR Sidecar 推理运行时与 PP-OCRv5 ONNX 模型包），支持多镜像回退与强制 SHA-256 校验。",
+  "type": "object",
+  "required": ["schemaVersion", "packages"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1,
+      "description": "清单协议版本，当前固定为 1"
+    },
+    "updatedAt": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "description": "清单最近更新时间（ISO-8601 UTC）"
+    },
+    "packages": {
+      "type": "array",
+      "description": "可供 Lukit 客户端按需下载的运行时与模型包列表",
+      "items": {
+        "type": "object",
+        "required": ["id", "category", "name", "version", "files"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,63}$",
+            "description": "包唯一标识（同 category 下按平台区分），例如 lukit-ocr-runtime、pp-ocrv5-zh-en-mobile"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "ocr-runtime",
+              "ocr-model",
+              "stt-runtime",
+              "tts-runtime",
+              "llm-runtime",
+              "vision-model"
+            ],
+            "description": "运行时/模型分类目录（对应 ~/.lukit/runtimes/<category>/<id>/<version>/）"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "面向用户的显示名称"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([+-][0-9A-Za-z.-]+)?$",
+            "description": "语义化版本号（SemVer），例如 1.0.0"
+          },
+          "description": {
+            "type": "string",
+            "default": "",
+            "description": "包用途、语言覆盖、体积或精度说明"
+          },
+          "platforms": {
+            "type": "array",
+            "default": [],
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": ["windows", "macos", "linux"]
+            },
+            "description": "适用操作系统列表；空数组表示跨平台通用（如纯 ONNX 模型包）"
+          },
+          "arches": {
+            "type": "array",
+            "default": [],
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": ["x86_64", "aarch64"]
+            },
+            "description": "适用 CPU 架构列表；空数组表示架构无关"
+          },
+          "entryBinary": {
+            "type": ["string", "null"],
+            "description": "运行时包的入口可执行文件相对路径（仅 *-runtime 类别需要，如 lukit-ocr-sidecar.exe）"
+          },
+          "meta": {
+            "type": "object",
+            "default": {},
+            "description": "分类扩展元数据（如 protocolVersion、languages、recommended、upstreamLicense 等）"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "description": "组成该包的产物文件列表，每个文件均强制进行 SHA-256 校验",
+            "items": {
+              "type": "object",
+              "required": ["name", "urls", "sha256"],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9._-]+$",
+                  "description": "落盘文件名或压缩包名（禁止路径穿越）"
+                },
+                "urls": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^https://"
+                  },
+                  "description": "按优先级排序的多源 HTTPS 下载地址（客户端按序回退，支持国内镜像优先）"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$",
+                  "description": "强制校验的 64 位小写十六进制 SHA-256 摘要"
+                },
+                "sizeBytes": {
+                  "type": ["integer", "null"],
+                  "minimum": 1,
+                  "description": "文件精确字节数（用于设置页展示体积与进度估算）"
+                },
+                "extractZip": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "是否为 ZIP 压缩包；为 true 时客户端校验 SHA-256 后自动执行 Zip-Slip 防护解压"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

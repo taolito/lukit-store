@@ -11,6 +11,7 @@ lukit-store/
 ├── registry.json                     # 人工维护的插件注册表（提交 PR 时唯一需要修改的文件）
 ├── store.json                        # 自动生成的列表页轻量清单（可读版）
 ├── store.min.json                    # 自动生成的列表页轻量清单（无缩进压缩版，推荐客户端使用）
+├── runtimes.json                     # 按需下载的本地运行时与模型清单（OCR Sidecar / PP-OCRv5 等）
 ├── .sync-state.json                  # 内部同步缓存状态（assetId / mediaCache，不进入公开清单）
 ├── details/
 │   └── <plugin-id>.json              # 按插件拆分的详情元数据（点击详情页按需懒加载）
@@ -19,10 +20,15 @@ lukit-store/
 │   └── media/<plugin-id>/            # 自动压缩的预览图 WebP（shot-N.webp <=1440px / shot-N-thumb.webp <=640px）
 ├── pages/
 │   └── index.html                    # GitHub Pages 静态源概览页
+├── docs/
+│   └── ocr-runtime-release-spec.md   # OCR Sidecar 二进制与 PP-OCRv5 模型包发布规范
 ├── schemas/
-│   └── registry.schema.json          # registry.json 的 JSON Schema 校验定义
+│   ├── registry.schema.json          # registry.json 的 JSON Schema 校验定义
+│   ├── runtimes.schema.json          # runtimes.json 的 JSON Schema 校验定义
+│   └── runtimes.example.json         # runtimes.json 完整填写示例
 ├── scripts/
-│   └── sync-store.py                 # 元数据聚合、两级拆分与 WebP 媒体优化脚本
+│   ├── sync-store.py                 # 元数据聚合、两级拆分与 WebP 媒体优化脚本
+│   └── validate-runtimes.py          # runtimes.json 校验与本地产物 SHA-256 计算脚本
 ├── tests/
 │   └── test_sync_store.py            # 单元测试
 └── .github/
@@ -79,3 +85,15 @@ GITHUB_TOKEN=ghp_xxx python3 scripts/sync-store.py --validate-only --strict
 # 执行一次完整同步（如需 WebP 压缩请先安装 Pillow: pip install Pillow）
 GITHUB_TOKEN=ghp_xxx python3 scripts/sync-store.py
 ```
+
+## 运行时与本地模型清单（`runtimes.json`）
+
+Lukit v0.2.42+ 支持在设置页「OCR 与模型」中按需下载独立隔离的 OCR Sidecar 运行时与 PP-OCRv5 / PP-OCRv4 ONNX 模型包：
+
+- 清单地址（三源等效竞速）：`https://taolito.github.io/lukit-store/runtimes.json` / `jsDelivr` / `GitHub Raw`
+- 完整协议与打包发布规范见 [`docs/ocr-runtime-release-spec.md`](docs/ocr-runtime-release-spec.md)
+- 本地校验与摘要生成：
+  ```bash
+  python3 scripts/validate-runtimes.py runtimes.json
+  python3 scripts/validate-runtimes.py --hash-file /path/to/archive.zip
+  ```

@@ -1,0 +1,67 @@
+{
+  "$schema": "./runtimes.schema.json",
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-27T15:00:00Z",
+  "packages": [
+    {
+      "id": "lukit-ocr-runtime",
+      "category": "ocr-runtime",
+      "name": "Lukit OCR 推理运行时 (RapidOCR / ONNX Runtime)",
+      "version": "1.0.0",
+      "description": "独立隔离的本地离线 OCR Sidecar 进程（Windows x64 CPU 推理，含 onnxruntime.dll），空闲自动退出释放全部内存。",
+      "platforms": ["windows"],
+      "arches": ["x86_64"],
+      "entryBinary": "lukit-ocr-sidecar.exe",
+      "meta": {
+        "protocolVersion": 1,
+        "recommended": true,
+        "engine": "rapidocr",
+        "backend": "onnxruntime-cpu",
+        "license": "Apache-2.0"
+      },
+      "files": [
+        {
+          "name": "lukit-ocr-runtime-1.0.0-windows-x86_64.zip",
+          "urls": [
+            "https://github.com/taolito/lukit-ocr-runtime/releases/download/v1.0.0/lukit-ocr-runtime-1.0.0-windows-x86_64.zip"
+          ],
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "sizeBytes": 16777216,
+          "extractZip": true
+        }
+      ]
+    },
+    {
+      "id": "pp-ocrv5-zh-en-mobile",
+      "category": "ocr-model",
+      "name": "PP-OCRv5 中英混排轻量模型（推荐）",
+      "version": "5.0.0",
+      "description": "覆盖简体/繁体中文、英文、数字与常见符号，对深色主题、小字号代码及网页截图识别精度显著优于系统自带 OCR。",
+      "platforms": [],
+      "arches": [],
+      "entryBinary": null,
+      "meta": {
+        "recommended": true,
+        "languages": ["zh-Hans", "zh-Hant", "en"],
+        "modelFamily": "PP-OCRv5-mobile",
+        "detModel": "det.onnx",
+        "recModel": "rec.onnx",
+        "dictFile": "dict.txt",
+        "license": "Apache-2.0"
+      },
+      "files": [
+        {
+          "name": "pp-ocrv5-zh-en-mobile-5.0.0.zip",
+          "urls": [
+            "https://www.modelscope.cn/models/taolito/lukit-ocr-models/resolve/master/pp-ocrv5-zh-en-mobile-5.0.0.zip",
+            "https://hf-mirror.com/taolito/lukit-ocr-models/resolve/main/pp-ocrv5-zh-en-mobile-5.0.0.zip",
+            "https://github.com/taolito/lukit-ocr-runtime/releases/download/models-v5.0.0/pp-ocrv5-zh-en-mobile-5.0.0.zip"
+          ],
+          "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "sizeBytes": 14680064,
+          "extractZip": true
+        }
+      ]
+    }
+  ]
+}
