@@ -1,6 +1,39 @@
 {
   "$schema": "./schemas/runtimes.schema.json",
   "schemaVersion": 1,
-  "updatedAt": "2026-12-27T15:00:00Z",
-  "packages": []
+  "updatedAt": "2026-12-28T01:32:08Z",
+  "packages": [
+    {
+      "id": "lukit-ocr-runtime",
+      "category": "ocr-runtime",
+      "name": "Lukit OCR 推理运行时 (RapidOCR / ONNX Runtime)",
+      "version": "0.1.0",
+      "description": "独立隔离的本地离线 OCR Sidecar 进程（Windows x64 CPU 推理，含 onnxruntime.dll），空闲自动退出释放全部内存。",
+      "platforms": [
+        "windows"
+      ],
+      "arches": [
+        "x86_64"
+      ],
+      "entryBinary": "lukit-ocr-sidecar.exe",
+      "meta": {
+        "protocolVersion": 1,
+        "recommended": true,
+        "engine": "rapidocr",
+        "backend": "onnxruntime-cpu",
+        "license": "Apache-2.0"
+      },
+      "files": [
+        {
+          "name": "lukit-ocr-runtime-0.1.0-windows-x86_64.zip",
+          "urls": [
+            "https://github.com/taolito/lukit-ocr-runtime/releases/download/v0.1.0/lukit-ocr-runtime-0.1.0-windows-x86_64.zip"
+          ],
+          "sha256": "64a9bd7c58e38b2a033a81277474345138b2e13196fdcc020f6096296035cfa7",
+          "sizeBytes": 5085991,
+          "extractZip": true
+        }
+      ]
+    }
+  ]
 }
