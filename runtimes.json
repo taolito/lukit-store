@@ -1,13 +1,13 @@
 {
   "$schema": "./schemas/runtimes.schema.json",
   "schemaVersion": 1,
-  "updatedAt": "2026-12-28T01:32:08Z",
+  "updatedAt": "2026-12-28T02:17:58Z",
   "packages": [
     {
       "id": "lukit-ocr-runtime",
       "category": "ocr-runtime",
       "name": "Lukit OCR 推理运行时 (RapidOCR / ONNX Runtime)",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "description": "独立隔离的本地离线 OCR Sidecar 进程（Windows x64 CPU 推理，含 onnxruntime.dll），空闲自动退出释放全部内存。",
       "platforms": [
         "windows"
@@ -25,12 +25,118 @@
       },
       "files": [
         {
-          "name": "lukit-ocr-runtime-0.1.0-windows-x86_64.zip",
+          "name": "lukit-ocr-runtime-0.2.0-windows-x86_64.zip",
           "urls": [
-            "https://github.com/taolito/lukit-ocr-runtime/releases/download/v0.1.0/lukit-ocr-runtime-0.1.0-windows-x86_64.zip"
+            "https://github.com/taolito/lukit-ocr-runtime/releases/download/v0.2.0/lukit-ocr-runtime-0.2.0-windows-x86_64.zip"
           ],
-          "sha256": "64a9bd7c58e38b2a033a81277474345138b2e13196fdcc020f6096296035cfa7",
-          "sizeBytes": 5085991,
+          "sha256": "e7a413f5ac7d125b7ffbdb6cc60908465b6c1a9195a6ef03df6d61a1ad77ae32",
+          "sizeBytes": 5087659,
+          "extractZip": true
+        }
+      ]
+    },
+    {
+      "id": "pp-ocrv6-small",
+      "category": "ocr-model",
+      "name": "PP-OCRv6 多语种标准模型（推荐）",
+      "version": "6.0.0",
+      "description": "PP-OCRv6 small（~31 MB），单模型覆盖中/英/日及 46 种拉丁语系，截图与小字号文本精度与速度均衡。",
+      "platforms": [],
+      "arches": [],
+      "entryBinary": null,
+      "meta": {
+        "recommended": true,
+        "languages": [
+          "zh-Hans",
+          "zh-Hant",
+          "en",
+          "ja",
+          "latin"
+        ],
+        "modelFamily": "PP-OCRv6-small",
+        "detModel": "det.onnx",
+        "recModel": "rec.onnx",
+        "dictFile": "dict.txt",
+        "license": "Apache-2.0"
+      },
+      "files": [
+        {
+          "name": "pp-ocrv6-small-6.0.0.zip",
+          "urls": [
+            "https://github.com/taolito/lukit-ocr-runtime/releases/download/models-v6.0.0/pp-ocrv6-small-6.0.0.zip"
+          ],
+          "sha256": "7277cb818dd66771326c5e5abd8507ba5fa7fd81c0f18ca365c43359cae2531f",
+          "sizeBytes": 27143673,
+          "extractZip": true
+        }
+      ]
+    },
+    {
+      "id": "pp-ocrv6-tiny",
+      "category": "ocr-model",
+      "name": "PP-OCRv6 多语种极速轻量模型",
+      "version": "6.0.0",
+      "description": "PP-OCRv6 tiny（~6 MB），体积最小、CPU 推理极快，适合低配设备或高频快速截图识别。",
+      "platforms": [],
+      "arches": [],
+      "entryBinary": null,
+      "meta": {
+        "recommended": false,
+        "languages": [
+          "zh-Hans",
+          "zh-Hant",
+          "en",
+          "ja",
+          "latin"
+        ],
+        "modelFamily": "PP-OCRv6-tiny",
+        "detModel": "det.onnx",
+        "recModel": "rec.onnx",
+        "dictFile": "dict.txt",
+        "license": "Apache-2.0"
+      },
+      "files": [
+        {
+          "name": "pp-ocrv6-tiny-6.0.0.zip",
+          "urls": [
+            "https://github.com/taolito/lukit-ocr-runtime/releases/download/models-v6.0.0/pp-ocrv6-tiny-6.0.0.zip"
+          ],
+          "sha256": "2d06b477f0e9a1feb65df0db5d4cfbef27a0679e5636fcfeff1c10bd4771b8bd",
+          "sizeBytes": 6245699,
+          "extractZip": true
+        }
+      ]
+    },
+    {
+      "id": "pp-ocrv5-zh-en-mobile",
+      "category": "ocr-model",
+      "name": "PP-OCRv5 中英混排轻量模型（备选）",
+      "version": "5.0.0",
+      "description": "PP-OCRv5 mobile（~14 MB），覆盖简体/繁体中文、英文与常见符号，兼容旧版配置。",
+      "platforms": [],
+      "arches": [],
+      "entryBinary": null,
+      "meta": {
+        "recommended": false,
+        "languages": [
+          "zh-Hans",
+          "zh-Hant",
+          "en"
+        ],
+        "modelFamily": "PP-OCRv5-mobile",
+        "detModel": "det.onnx",
+        "recModel": "rec.onnx",
+        "dictFile": "dict.txt",
+        "license": "Apache-2.0"
+      },
+      "files": [
+        {
+          "name": "pp-ocrv5-zh-en-mobile-5.0.0.zip",
+          "urls": [
+            "https://github.com/taolito/lukit-ocr-runtime/releases/download/models-v6.0.0/pp-ocrv5-zh-en-mobile-5.0.0.zip"
+          ],
+          "sha256": "07ce6eefd26b750f97aef4990f9e4f169d8e616dc1998c8abf38bfb454f49c10",
+          "sizeBytes": 19608401,
           "extractZip": true
         }
       ]
