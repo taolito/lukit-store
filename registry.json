@@ -47,6 +47,11 @@
       "id": "screenshot",
       "repo": "taolito/lukit-plugin-screenshot",
       "category": "productivity"
+    },
+    {
+      "id": "codec",
+      "repo": "taolito/lukit-plugin-codec",
+      "category": "dev"
     }
   ]
 }
