@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/runtimes.schema.json",
   "schemaVersion": 1,
-  "updatedAt": "2026-12-28T08:53:32Z",
+  "updatedAt": "2026-12-28T09:26:33Z",
   "packages": [
     {
       "id": "lukit-ocr-runtime",
@@ -30,8 +30,8 @@
           "urls": [
             "https://github.com/taolito/lukit-ocr-runtime/releases/download/v0.2.0/lukit-ocr-runtime-0.2.0-windows-x86_64.zip"
           ],
-          "sha256": "e7a413f5ac7d125b7ffbdb6cc60908465b6c1a9195a6ef03df6d61a1ad77ae32",
-          "sizeBytes": 5087659,
+          "sha256": "191d68753520645e0e55de5b8f93c8cd9c59e474fcad9aee5b61be686334270f",
+          "sizeBytes": 15829236,
           "extractZip": true
         }
       ]
