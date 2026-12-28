@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="backCard" x1="16" y1="22" x2="96" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A5B4FC" />
+      <stop offset="100%" stop-color="#5B5FC7" />
+    </linearGradient>
+    <linearGradient id="frontCard" x1="40" y1="46" x2="116" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7AD4FF" />
+      <stop offset="100%" stop-color="#1A75D2" />
+    </linearGradient>
+    <linearGradient id="highlight" x1="42" y1="48" x2="112" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <rect x="14" y="22" width="72" height="58" rx="16" fill="url(#backCard)" opacity="0.92" />
+  <rect x="42" y="48" width="72" height="58" rx="16" fill="url(#frontCard)" />
+  <rect x="42.75" y="48.75" width="70.5" height="56.5" rx="15.25" stroke="url(#highlight)" stroke-width="1.5" />
+  <path d="M64 69L54.5 77L64 85M92 69L101.5 77L92 85M81.5 66L74.5 88" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+</svg>
