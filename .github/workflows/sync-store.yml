@@ -2,8 +2,8 @@ name: Sync Lukit Plugin Store
 
 on:
   schedule:
-    # 每 6 小时自动同步各插件仓库的最新 Release 与累计下载量
-    - cron: "0 */6 * * *"
+    # 每天自动同步各插件仓库的最新 Release 与累计下载量（UTC 02:00 / 北京时间 10:00）
+    - cron: "0 2 * * *"
   push:
     branches: [main]
     paths:
