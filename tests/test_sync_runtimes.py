@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import unittest
 from pathlib import Path
 
@@ -24,15 +25,16 @@ class SyncRuntimesTest(unittest.TestCase):
         text = f"""
         # checksums
         {h1}  lukit-ocr-runtime-0.1.0-windows-x86_64.zip (16777216 bytes)
-        {h2} *pp-ocrv5-zh-en-mobile-5.0.0.zip
+        {h2} *pp-ocrv6-small-6.0.0.zip
         """
         parsed = sync_mod.parse_sha256sums(text)
         self.assertEqual(parsed["lukit-ocr-runtime-0.1.0-windows-x86_64.zip"], h1)
-        self.assertEqual(parsed["pp-ocrv5-zh-en-mobile-5.0.0.zip"], h2)
+        self.assertEqual(parsed["pp-ocrv6-small-6.0.0.zip"], h2)
 
-    def test_build_and_merge_runtime_and_model_releases(self) -> None:
+    def test_build_and_merge_runtime_and_manifest_models(self) -> None:
         rt_hash = "1234567890abcdef" * 4
-        model_hash = "fedcba0987654321" * 4
+        v6_small_hash = "fedcba0987654321" * 4
+        v6_tiny_hash = "0011223344556677" * 4
         releases = [
             {
                 "tag_name": "v0.1.0",
@@ -52,35 +54,81 @@ class SyncRuntimesTest(unittest.TestCase):
                 ],
             },
             {
-                "tag_name": "models-v5.0.0",
+                "tag_name": "models-v6.0.0",
                 "draft": False,
                 "prerelease": False,
                 "assets": [
                     {
-                        "name": "pp-ocrv5-zh-en-mobile-5.0.0.zip",
-                        "size": 14500000,
-                        "browser_download_url": "https://github.com/taolito/lukit-ocr-runtime/releases/download/models-v5.0.0/pp-ocrv5-zh-en-mobile-5.0.0.zip",
+                        "name": "pp-ocrv6-small-6.0.0.zip",
+                        "size": 31000000,
+                        "browser_download_url": "https://github.com/taolito/lukit-ocr-runtime/releases/download/models-v6.0.0/pp-ocrv6-small-6.0.0.zip",
                     },
                     {
-                        "name": "SHA256SUMS.txt",
-                        "size": 128,
-                        "browser_download_url": "https://example.invalid/model-sums",
+                        "name": "pp-ocrv6-tiny-6.0.0.zip",
+                        "size": 6500000,
+                        "browser_download_url": "https://github.com/taolito/lukit-ocr-runtime/releases/download/models-v6.0.0/pp-ocrv6-tiny-6.0.0.zip",
+                    },
+                    {
+                        "name": "models-manifest.json",
+                        "size": 1024,
+                        "browser_download_url": "https://example.invalid/models-manifest.json",
                     },
                 ],
             },
         ]
 
-        sums_map = {
+        manifest_payload = {
+            "schemaVersion": 1,
+            "packages": [
+                {
+                    "id": "pp-ocrv6-small",
+                    "category": "ocr-model",
+                    "name": "PP-OCRv6 多语种标准模型（推荐）",
+                    "version": "6.0.0",
+                    "description": "PP-OCRv6 small",
+                    "platforms": [],
+                    "arches": [],
+                    "entryBinary": None,
+                    "meta": {"recommended": True, "modelFamily": "PP-OCRv6-small"},
+                    "file": {
+                        "name": "pp-ocrv6-small-6.0.0.zip",
+                        "sha256": v6_small_hash,
+                        "sizeBytes": 31000000,
+                        "extractZip": True,
+                    },
+                },
+                {
+                    "id": "pp-ocrv6-tiny",
+                    "category": "ocr-model",
+                    "name": "PP-OCRv6 多语种极速轻量模型",
+                    "version": "6.0.0",
+                    "description": "PP-OCRv6 tiny",
+                    "platforms": [],
+                    "arches": [],
+                    "entryBinary": None,
+                    "meta": {"recommended": False, "modelFamily": "PP-OCRv6-tiny"},
+                    "file": {
+                        "name": "pp-ocrv6-tiny-6.0.0.zip",
+                        "sha256": v6_tiny_hash,
+                        "sizeBytes": 6500000,
+                        "extractZip": True,
+                    },
+                },
+            ],
+        }
+
+        url_map = {
             "https://example.invalid/rt-sums": f"{rt_hash}  lukit-ocr-runtime-0.1.0-windows-x86_64.zip (16000000 bytes)\n",
-            "https://example.invalid/model-sums": f"{model_hash}  pp-ocrv5-zh-en-mobile-5.0.0.zip (14500000 bytes)\n",
+            "https://example.invalid/models-manifest.json": json.dumps(manifest_payload),
         }
 
         synced = sync_mod.build_synced_packages(
             releases,
-            text_fetcher=lambda url: sums_map[url],
+            text_fetcher=lambda url: url_map[url],
             remote_hasher=lambda url: self.fail(f"不应回退下载: {url}"),
         )
-        self.assertEqual(len(synced), 2)
+        self.assertEqual(len(synced), 3)
+        self.assertEqual([p["id"] for p in synced], ["lukit-ocr-runtime", "pp-ocrv6-small", "pp-ocrv6-tiny"])
 
         existing = {
             "schemaVersion": 1,
@@ -111,7 +159,7 @@ class SyncRuntimesTest(unittest.TestCase):
             existing, synced, now_iso="2026-12-28T02:15:00Z"
         )
         self.assertTrue(changed)
-        self.assertEqual(len(merged["packages"]), 3)
+        self.assertEqual(len(merged["packages"]), 4)
         self.assertEqual(merged["updatedAt"], "2026-12-28T02:15:00Z")
         self.assertEqual(val_mod.validate_runtimes_doc(merged), [])
 

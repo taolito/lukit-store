@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""从 taolito/lukit-ocr-runtime 的 GitHub Releases 自动拉取最新 OCR 运行时与模型包并同步至 runtimes.json。"""
+"""从 taolito/lukit-ocr-runtime 的 GitHub Releases 自动拉取最新 OCR 运行时与 models-manifest.json 模型清单并同步至 runtimes.json。"""
 
 from __future__ import annotations
 
@@ -15,17 +15,12 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-USER_AGENT = "lukit-store-runtimes-sync/1.0"
+USER_AGENT = "lukit-store-runtimes-sync/2.0"
 DEFAULT_OCR_REPO = "taolito/lukit-ocr-runtime"
 
 RUNTIME_TAG_RE = re.compile(r"^v([0-9]+\.[0-9]+\.[0-9]+(?:[+-][0-9A-Za-z.-]+)?)$")
 MODEL_TAG_RE = re.compile(r"^models-v([0-9]+\.[0-9]+\.[0-9]+(?:[+-][0-9A-Za-z.-]+)?)$")
 SHA256_LINE_RE = re.compile(r"^([0-9a-fA-F]{64})\s+\*?([^\s(]+)")
-
-MANAGED_KEYS = {
-    ("ocr-runtime", "lukit-ocr-runtime"),
-    ("ocr-model", "pp-ocrv5-zh-en-mobile"),
-}
 
 
 def _load_validator():
@@ -121,21 +116,19 @@ def _find_checksum_for_asset(
     return remote_hasher(asset_url)
 
 
-def _select_latest_release(
+def _select_latest_runtime_release(
     releases: list[dict[str, Any]],
-    tag_re: re.Pattern[str],
-    asset_name_fn,
 ) -> tuple[str, dict[str, Any], dict[str, Any]] | None:
     candidates: list[tuple[tuple[int, int, int, str], str, dict[str, Any], dict[str, Any]]] = []
     for rel in releases:
         if rel.get("draft") or rel.get("prerelease"):
             continue
         tag = str(rel.get("tag_name", ""))
-        m = tag_re.match(tag)
+        m = RUNTIME_TAG_RE.match(tag)
         if not m:
             continue
         version = m.group(1)
-        expected_asset = asset_name_fn(version)
+        expected_asset = f"lukit-ocr-runtime-{version}-windows-x86_64.zip"
         for asset in rel.get("assets", []):
             if asset.get("name") == expected_asset and asset.get("browser_download_url"):
                 candidates.append((_semver_sort_key(version), version, rel, asset))
@@ -147,6 +140,83 @@ def _select_latest_release(
     return version, rel, asset
 
 
+def _select_latest_model_manifest_release(
+    releases: list[dict[str, Any]],
+) -> tuple[str, dict[str, Any], dict[str, Any]] | None:
+    """选择最新包含 models-manifest.json 的 models-v* Release。"""
+    candidates: list[tuple[tuple[int, int, int, str], str, dict[str, Any], dict[str, Any]]] = []
+    for rel in releases:
+        if rel.get("draft") or rel.get("prerelease"):
+            continue
+        tag = str(rel.get("tag_name", ""))
+        m = MODEL_TAG_RE.match(tag)
+        if not m:
+            continue
+        version = m.group(1)
+        for asset in rel.get("assets", []):
+            if asset.get("name") == "models-manifest.json" and asset.get("browser_download_url"):
+                candidates.append((_semver_sort_key(version), version, rel, asset))
+                break
+    if not candidates:
+        return None
+    candidates.sort(key=lambda item: item[0], reverse=True)
+    _, version, rel, manifest_asset = candidates[0]
+    return version, rel, manifest_asset
+
+
+def _build_models_from_manifest(
+    release: dict[str, Any],
+    manifest_asset: dict[str, Any],
+    *,
+    text_fetcher=fetch_text,
+) -> list[dict[str, Any]]:
+    raw = text_fetcher(manifest_asset["browser_download_url"])
+    manifest = json.loads(raw)
+    assets_by_name = {
+        str(a.get("name")): a
+        for a in release.get("assets", [])
+        if a.get("name") and a.get("browser_download_url")
+    }
+
+    packages: list[dict[str, Any]] = []
+    for item in manifest.get("packages", []):
+        if not isinstance(item, dict):
+            continue
+        file_meta = item.get("file")
+        if not isinstance(file_meta, dict):
+            continue
+        fname = str(file_meta.get("name", ""))
+        asset = assets_by_name.get(fname)
+        if not asset:
+            print(f"[warn] Release 缺少清单声明的资产 {fname}，已跳过", file=sys.stderr)
+            continue
+
+        size_bytes = file_meta.get("sizeBytes") or asset.get("size")
+        packages.append(
+            {
+                "id": item["id"],
+                "category": item.get("category", "ocr-model"),
+                "name": item["name"],
+                "version": item["version"],
+                "description": item.get("description", ""),
+                "platforms": list(item.get("platforms", [])),
+                "arches": list(item.get("arches", [])),
+                "entryBinary": item.get("entryBinary", None),
+                "meta": dict(item.get("meta", {})),
+                "files": [
+                    {
+                        "name": fname,
+                        "urls": [asset["browser_download_url"]],
+                        "sha256": str(file_meta["sha256"]).lower(),
+                        "sizeBytes": int(size_bytes) if size_bytes else None,
+                        "extractZip": bool(file_meta.get("extractZip", True)),
+                    }
+                ],
+            }
+        )
+    return packages
+
+
 def build_synced_packages(
     releases: list[dict[str, Any]],
     *,
@@ -155,11 +225,7 @@ def build_synced_packages(
 ) -> list[dict[str, Any]]:
     synced: list[dict[str, Any]] = []
 
-    runtime_hit = _select_latest_release(
-        releases,
-        RUNTIME_TAG_RE,
-        lambda ver: f"lukit-ocr-runtime-{ver}-windows-x86_64.zip",
-    )
+    runtime_hit = _select_latest_runtime_release(releases)
     if runtime_hit is not None:
         ver, rel, asset = runtime_hit
         sha, size = _find_checksum_for_asset(
@@ -194,45 +260,11 @@ def build_synced_packages(
             }
         )
 
-    model_hit = _select_latest_release(
-        releases,
-        MODEL_TAG_RE,
-        lambda ver: f"pp-ocrv5-zh-en-mobile-{ver}.zip",
-    )
-    if model_hit is not None:
-        ver, rel, asset = model_hit
-        sha, size = _find_checksum_for_asset(
-            rel, asset, text_fetcher=text_fetcher, remote_hasher=remote_hasher
-        )
-        synced.append(
-            {
-                "id": "pp-ocrv5-zh-en-mobile",
-                "category": "ocr-model",
-                "name": "PP-OCRv5 中英混排轻量模型（推荐）",
-                "version": ver,
-                "description": "覆盖简体/繁体中文、英文、数字与常见符号，对深色主题、小字号代码及网页截图识别精度显著优于系统自带 OCR。",
-                "platforms": [],
-                "arches": [],
-                "entryBinary": None,
-                "meta": {
-                    "recommended": True,
-                    "languages": ["zh-Hans", "zh-Hant", "en"],
-                    "modelFamily": "PP-OCRv5-mobile",
-                    "detModel": "det.onnx",
-                    "recModel": "rec.onnx",
-                    "dictFile": "dict.txt",
-                    "license": "Apache-2.0",
-                },
-                "files": [
-                    {
-                        "name": asset["name"],
-                        "urls": [asset["browser_download_url"]],
-                        "sha256": sha,
-                        "sizeBytes": size,
-                        "extractZip": True,
-                    }
-                ],
-            }
+    model_manifest_hit = _select_latest_model_manifest_release(releases)
+    if model_manifest_hit is not None:
+        _, rel, manifest_asset = model_manifest_hit
+        synced.extend(
+            _build_models_from_manifest(rel, manifest_asset, text_fetcher=text_fetcher)
         )
 
     return synced
@@ -244,17 +276,16 @@ def merge_runtimes_doc(
     *,
     now_iso: str | None = None,
 ) -> tuple[dict[str, Any], bool]:
-    """将自动同步的受管包合并回现有 runtimes.json，保留其他手工维护的包条目。"""
+    """将自动同步的受管类别包合并回现有 runtimes.json，保留其他手工维护的包条目。"""
     existing_packages = existing_doc.get("packages", [])
     if not isinstance(existing_packages, list):
         existing_packages = []
 
-    synced_keys = {(pkg["category"], pkg["id"]) for pkg in synced_packages}
+    synced_categories = {pkg["category"] for pkg in synced_packages}
     preserved = [
         pkg
         for pkg in existing_packages
-        if isinstance(pkg, dict)
-        and (pkg.get("category"), pkg.get("id")) not in synced_keys
+        if isinstance(pkg, dict) and pkg.get("category") not in synced_categories
     ]
 
     merged_packages = [*synced_packages, *preserved]
