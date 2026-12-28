@@ -6,8 +6,8 @@
       "runtime": {
         "id": "lukit-ocr-runtime",
         "category": "ocr-runtime",
-        "name": "Lukit OCR 推理运行时 (RapidOCR / ONNX Runtime)",
-        "description": "独立隔离的本地离线 OCR Sidecar 进程（Windows x64 CPU 推理，含 onnxruntime.dll），空闲自动退出释放全部内存。",
+        "name": "Lukit OCR 推理运行时 (RapidOCR / ONNX Runtime DirectML)",
+        "description": "独立隔离的本地离线 OCR Sidecar 进程（Windows x64 DirectML GPU 加速，自动回退 CPU，含 onnxruntime.dll 与 DirectML.dll），空闲自动退出释放全部内存。",
         "tagPattern": "^v([0-9]+\\.[0-9]+\\.[0-9]+(?:[+-][0-9A-Za-z.-]+)?)$",
         "assetTemplate": "lukit-ocr-runtime-{version}-windows-x86_64.zip",
         "platforms": ["windows"],
@@ -17,7 +17,8 @@
           "protocolVersion": 1,
           "recommended": true,
           "engine": "rapidocr",
-          "backend": "onnxruntime-cpu",
+          "backend": "onnxruntime-directml",
+          "fallbackBackend": "onnxruntime-cpu",
           "license": "Apache-2.0"
         }
       },
