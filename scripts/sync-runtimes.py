@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""从 taolito/lukit-ocr-runtime 的 GitHub Releases 自动拉取最新 OCR 运行时与 models-manifest.json 模型清单并同步至 runtimes.json。"""
+"""按 runtimes-registry.json 通用拉取各运行时与模型仓库的 GitHub Releases 并同步至 runtimes.json。"""
 
 from __future__ import annotations
 
@@ -15,11 +15,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-USER_AGENT = "lukit-store-runtimes-sync/2.0"
-DEFAULT_OCR_REPO = "taolito/lukit-ocr-runtime"
-
-RUNTIME_TAG_RE = re.compile(r"^v([0-9]+\.[0-9]+\.[0-9]+(?:[+-][0-9A-Za-z.-]+)?)$")
-MODEL_TAG_RE = re.compile(r"^models-v([0-9]+\.[0-9]+\.[0-9]+(?:[+-][0-9A-Za-z.-]+)?)$")
+USER_AGENT = "lukit-store-runtimes-sync/3.0"
 SHA256_LINE_RE = re.compile(r"^([0-9a-fA-F]{64})\s+\*?([^\s(]+)")
 
 
@@ -118,17 +114,20 @@ def _find_checksum_for_asset(
 
 def _select_latest_runtime_release(
     releases: list[dict[str, Any]],
+    runtime_spec: dict[str, Any],
 ) -> tuple[str, dict[str, Any], dict[str, Any]] | None:
+    tag_re = re.compile(str(runtime_spec["tagPattern"]))
+    asset_template = str(runtime_spec["assetTemplate"])
     candidates: list[tuple[tuple[int, int, int, str], str, dict[str, Any], dict[str, Any]]] = []
     for rel in releases:
         if rel.get("draft") or rel.get("prerelease"):
             continue
         tag = str(rel.get("tag_name", ""))
-        m = RUNTIME_TAG_RE.match(tag)
+        m = tag_re.match(tag)
         if not m:
             continue
         version = m.group(1)
-        expected_asset = f"lukit-ocr-runtime-{version}-windows-x86_64.zip"
+        expected_asset = asset_template.format(version=version)
         for asset in rel.get("assets", []):
             if asset.get("name") == expected_asset and asset.get("browser_download_url"):
                 candidates.append((_semver_sort_key(version), version, rel, asset))
@@ -140,21 +139,23 @@ def _select_latest_runtime_release(
     return version, rel, asset
 
 
-def _select_latest_model_manifest_release(
+def _select_latest_manifest_release(
     releases: list[dict[str, Any]],
+    models_spec: dict[str, Any],
 ) -> tuple[str, dict[str, Any], dict[str, Any]] | None:
-    """选择最新包含 models-manifest.json 的 models-v* Release。"""
+    tag_re = re.compile(str(models_spec["tagPattern"]))
+    manifest_name = str(models_spec.get("manifestAsset", "models-manifest.json"))
     candidates: list[tuple[tuple[int, int, int, str], str, dict[str, Any], dict[str, Any]]] = []
     for rel in releases:
         if rel.get("draft") or rel.get("prerelease"):
             continue
         tag = str(rel.get("tag_name", ""))
-        m = MODEL_TAG_RE.match(tag)
+        m = tag_re.match(tag)
         if not m:
             continue
         version = m.group(1)
         for asset in rel.get("assets", []):
-            if asset.get("name") == "models-manifest.json" and asset.get("browser_download_url"):
+            if asset.get("name") == manifest_name and asset.get("browser_download_url"):
                 candidates.append((_semver_sort_key(version), version, rel, asset))
                 break
     if not candidates:
@@ -217,7 +218,8 @@ def _build_models_from_manifest(
     return packages
 
 
-def build_synced_packages(
+def sync_source(
+    source_spec: dict[str, Any],
     releases: list[dict[str, Any]],
     *,
     text_fetcher=fetch_text,
@@ -225,49 +227,77 @@ def build_synced_packages(
 ) -> list[dict[str, Any]]:
     synced: list[dict[str, Any]] = []
 
-    runtime_hit = _select_latest_runtime_release(releases)
-    if runtime_hit is not None:
-        ver, rel, asset = runtime_hit
-        sha, size = _find_checksum_for_asset(
-            rel, asset, text_fetcher=text_fetcher, remote_hasher=remote_hasher
-        )
-        synced.append(
-            {
-                "id": "lukit-ocr-runtime",
-                "category": "ocr-runtime",
-                "name": "Lukit OCR 推理运行时 (RapidOCR / ONNX Runtime)",
-                "version": ver,
-                "description": "独立隔离的本地离线 OCR Sidecar 进程（Windows x64 CPU 推理，含 onnxruntime.dll），空闲自动退出释放全部内存。",
-                "platforms": ["windows"],
-                "arches": ["x86_64"],
-                "entryBinary": "lukit-ocr-sidecar.exe",
-                "meta": {
-                    "protocolVersion": 1,
-                    "recommended": True,
-                    "engine": "rapidocr",
-                    "backend": "onnxruntime-cpu",
-                    "license": "Apache-2.0",
-                },
-                "files": [
-                    {
-                        "name": asset["name"],
-                        "urls": [asset["browser_download_url"]],
-                        "sha256": sha,
-                        "sizeBytes": size,
-                        "extractZip": True,
-                    }
-                ],
-            }
-        )
+    runtime_spec = source_spec.get("runtime")
+    if isinstance(runtime_spec, dict):
+        runtime_hit = _select_latest_runtime_release(releases, runtime_spec)
+        if runtime_hit is not None:
+            ver, rel, asset = runtime_hit
+            sha, size = _find_checksum_for_asset(
+                rel, asset, text_fetcher=text_fetcher, remote_hasher=remote_hasher
+            )
+            synced.append(
+                {
+                    "id": runtime_spec["id"],
+                    "category": runtime_spec["category"],
+                    "name": runtime_spec["name"],
+                    "version": ver,
+                    "description": runtime_spec.get("description", ""),
+                    "platforms": list(runtime_spec.get("platforms", [])),
+                    "arches": list(runtime_spec.get("arches", [])),
+                    "entryBinary": runtime_spec.get("entryBinary"),
+                    "meta": dict(runtime_spec.get("meta", {})),
+                    "files": [
+                        {
+                            "name": asset["name"],
+                            "urls": [asset["browser_download_url"]],
+                            "sha256": sha,
+                            "sizeBytes": size,
+                            "extractZip": True,
+                        }
+                    ],
+                }
+            )
 
-    model_manifest_hit = _select_latest_model_manifest_release(releases)
-    if model_manifest_hit is not None:
-        _, rel, manifest_asset = model_manifest_hit
-        synced.extend(
-            _build_models_from_manifest(rel, manifest_asset, text_fetcher=text_fetcher)
-        )
+    models_spec = source_spec.get("models")
+    if isinstance(models_spec, dict):
+        manifest_hit = _select_latest_manifest_release(releases, models_spec)
+        if manifest_hit is not None:
+            _, rel, manifest_asset = manifest_hit
+            synced.extend(
+                _build_models_from_manifest(rel, manifest_asset, text_fetcher=text_fetcher)
+            )
 
     return synced
+
+
+def sync_all_sources(
+    registry_doc: dict[str, Any],
+    *,
+    releases_fetcher,
+    text_fetcher=fetch_text,
+    remote_hasher=compute_remote_sha256,
+) -> list[dict[str, Any]]:
+    sources = registry_doc.get("sources", [])
+    if not isinstance(sources, list):
+        raise ValueError("runtimes-registry.json 缺少有效的 sources 数组")
+
+    all_synced: list[dict[str, Any]] = []
+    for source in sources:
+        if not isinstance(source, dict) or not source.get("repo"):
+            continue
+        repo = str(source["repo"])
+        releases = releases_fetcher(repo)
+        if not isinstance(releases, list):
+            raise ValueError(f"仓库 {repo} 的 GitHub Releases 返回格式异常")
+        all_synced.extend(
+            sync_source(
+                source,
+                releases,
+                text_fetcher=text_fetcher,
+                remote_hasher=remote_hasher,
+            )
+        )
+    return all_synced
 
 
 def merge_runtimes_doc(
@@ -305,25 +335,34 @@ def merge_runtimes_doc(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="从 GitHub Releases 自动同步 runtimes.json")
-    parser.add_argument("--repo", default=DEFAULT_OCR_REPO, help="OCR Runtime GitHub 仓库（owner/name）")
+    parser = argparse.ArgumentParser(description="按 runtimes-registry.json 自动同步 runtimes.json")
+    parser.add_argument(
+        "--registry",
+        type=Path,
+        default=Path("runtimes-registry.json"),
+        help="运行时源注册表路径（默认 runtimes-registry.json）",
+    )
     parser.add_argument("--manifest", type=Path, default=Path("runtimes.json"), help="runtimes.json 路径")
     parser.add_argument("--dry-run", action="store_true", help="仅检查并打印结果，不写入文件")
     args = parser.parse_args(argv)
 
-    token = os.environ.get("GITHUB_TOKEN") or None
-    api_url = f"https://api.github.com/repos/{args.repo}/releases?per_page=30"
-    print(f"[sync] 正在拉取 Releases: {api_url}")
-    releases = fetch_json(api_url, token=token)
-    if not isinstance(releases, list):
-        print(f"[error] GitHub API 返回格式异常: {type(releases).__name__}", file=sys.stderr)
+    if not args.registry.is_file():
+        print(f"[error] 注册表文件不存在: {args.registry}", file=sys.stderr)
         return 1
+
+    registry_doc = json.loads(args.registry.read_text(encoding="utf-8"))
+    token = os.environ.get("GITHUB_TOKEN") or None
+
+    def _fetch_repo_releases(repo: str) -> Any:
+        api_url = f"https://api.github.com/repos/{repo}/releases?per_page=30"
+        print(f"[sync] 正在拉取 Releases: {api_url}")
+        return fetch_json(api_url, token=token)
 
     existing_doc: dict[str, Any] = {"schemaVersion": 1, "packages": []}
     if args.manifest.is_file():
         existing_doc = json.loads(args.manifest.read_text(encoding="utf-8"))
 
-    synced = build_synced_packages(releases)
+    synced = sync_all_sources(registry_doc, releases_fetcher=_fetch_repo_releases)
     labels = [f"{pkg['category']}/{pkg['id']}@{pkg['version']}" for pkg in synced]
     print(f"[sync] 识别到 {len(synced)} 个受管包：{labels}")
 
@@ -332,7 +371,7 @@ def main(argv: list[str] | None = None) -> int:
     validator = _load_validator()
     errors = validator.validate_runtimes_doc(new_doc)
     if errors:
-        print(f"[FAIL] 同步生成的 runtimes.json 未通过校验：", file=sys.stderr)
+        print("[FAIL] 同步生成的 runtimes.json 未通过校验：", file=sys.stderr)
         for err in errors:
             print(f"  - {err}", file=sys.stderr)
         return 1
