@@ -6,6 +6,7 @@ on:
     paths:
       - "store.json"
       - "store.min.json"
+      - "runtimes.json"
       - "details/**"
       - "assets/**"
       - "pages/**"
@@ -39,6 +40,9 @@ jobs:
           cp store.json _site/store.json
           if [ -f store.min.json ]; then
             cp store.min.json _site/store.min.json
+          fi
+          if [ -f runtimes.json ]; then
+            cp runtimes.json _site/runtimes.json
           fi
           if [ -d details ]; then
             cp -r details _site/details
