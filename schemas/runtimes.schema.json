@@ -31,7 +31,7 @@
           "id": {
             "type": "string",
             "pattern": "^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,63}$",
-            "description": "包唯一标识（同 category 下按平台区分），例如 lukit-ocr-runtime、pp-ocrv5-zh-en-mobile"
+            "description": "包唯一标识（同 category 下按平台区分），例如 lukit-runtime-ocr、pp-ocrv5-zh-en-mobile"
           },
           "category": {
             "type": "string",

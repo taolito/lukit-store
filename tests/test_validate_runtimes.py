@@ -40,7 +40,7 @@ class ValidateRuntimesTests(unittest.TestCase):
             "schemaVersion": 1,
             "packages": [
                 {
-                    "id": "lukit-ocr-runtime",
+                    "id": "lukit-runtime-ocr",
                     "category": "ocr-runtime",
                     "name": "Bad Runtime",
                     "version": "1.0.0",
@@ -65,7 +65,7 @@ class ValidateRuntimesTests(unittest.TestCase):
     def test_compute_file_digest(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             p = Path(td) / "demo.zip"
-            payload = b"lukit-ocr-runtime-payload"
+            payload = b"lukit-runtime-ocr-payload"
             p.write_bytes(payload)
             meta = vr.compute_file_digest(p)
             self.assertEqual(meta["name"], "demo.zip")

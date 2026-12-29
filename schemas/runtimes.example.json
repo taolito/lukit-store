@@ -4,7 +4,7 @@
   "updatedAt": "2026-12-27T15:00:00Z",
   "packages": [
     {
-      "id": "lukit-ocr-runtime",
+      "id": "lukit-runtime-ocr",
       "category": "ocr-runtime",
       "name": "Lukit OCR 推理运行时 (RapidOCR / ONNX Runtime)",
       "version": "1.0.0",
@@ -21,9 +21,9 @@
       },
       "files": [
         {
-          "name": "lukit-ocr-runtime-1.0.0-windows-x86_64.zip",
+          "name": "lukit-runtime-ocr-1.0.0-windows-x86_64.zip",
           "urls": [
-            "https://github.com/taolito/lukit-ocr-runtime/releases/download/v1.0.0/lukit-ocr-runtime-1.0.0-windows-x86_64.zip"
+            "https://github.com/taolito/lukit-runtime-ocr/releases/download/v1.0.0/lukit-runtime-ocr-1.0.0-windows-x86_64.zip"
           ],
           "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
           "sizeBytes": 16777216,
@@ -55,7 +55,7 @@
           "urls": [
             "https://www.modelscope.cn/models/taolito/lukit-ocr-models/resolve/master/pp-ocrv5-zh-en-mobile-5.0.0.zip",
             "https://hf-mirror.com/taolito/lukit-ocr-models/resolve/main/pp-ocrv5-zh-en-mobile-5.0.0.zip",
-            "https://github.com/taolito/lukit-ocr-runtime/releases/download/models-v5.0.0/pp-ocrv5-zh-en-mobile-5.0.0.zip"
+            "https://github.com/taolito/lukit-runtime-ocr/releases/download/models-v5.0.0/pp-ocrv5-zh-en-mobile-5.0.0.zip"
           ],
           "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
           "sizeBytes": 14680064,

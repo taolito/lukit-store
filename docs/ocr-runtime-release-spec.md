@@ -95,10 +95,10 @@ lukit-ocr-sidecar.exe --model-dir <MODEL_DIR> --protocol-version 1
 
 ### 2.3 Windows x64 打包目录结构
 
-建议建立独立仓库（如 `taolito/lukit-ocr-runtime`），基于 Rust (`ort` + `image`) 或 C++ (`RapidOCR` / `onnxruntime-cpp`) 构建无外部系统依赖的压缩包：
+建议建立独立仓库（如 `taolito/lukit-runtime-ocr`），基于 Rust (`ort` + `image`) 或 C++ (`RapidOCR` / `onnxruntime-cpp`) 构建无外部系统依赖的压缩包：
 
 ```text
-lukit-ocr-runtime-1.0.0-windows-x86_64.zip
+lukit-runtime-ocr-1.0.0-windows-x86_64.zip
 ├── lukit-ocr-sidecar.exe        # 对应 runtimes.json 的 entryBinary
 ├── onnxruntime.dll              # CPU 推理动态库（推荐与 exe 同目录，避免污染 PATH）
 └── LICENSE                      # 开源许可证声明
@@ -150,7 +150,7 @@ pp-ocrv5-zh-en-mobile-5.0.0.zip
 
 1. **生成产物校验摘要**：使用仓库内置脚本计算压缩包的精确 `sha256` 与 `sizeBytes`：
    ```bash
-   python3 scripts/validate-runtimes.py --hash-file /path/to/lukit-ocr-runtime-1.0.0-windows-x86_64.zip
+   python3 scripts/validate-runtimes.py --hash-file /path/to/lukit-runtime-ocr-1.0.0-windows-x86_64.zip
    ```
 2. **上传产物至镜像源**：将压缩包上传至 GitHub Releases 及可选国内镜像（ModelScope / HF-Mirror / 对象存储 CDN），确保所有镜像字节完全一致（相同 SHA-256）。
 3. **更新 `runtimes.json`**：参考 `schemas/runtimes.example.json`，将新版本条目写入根目录 `runtimes.json` 并更新 `updatedAt`。

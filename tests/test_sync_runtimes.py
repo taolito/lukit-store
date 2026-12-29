@@ -24,11 +24,11 @@ class SyncRuntimesTest(unittest.TestCase):
         h2 = "b" * 64
         text = f"""
         # checksums
-        {h1}  lukit-ocr-runtime-0.1.0-windows-x86_64.zip (16777216 bytes)
+        {h1}  lukit-runtime-ocr-0.1.0-windows-x86_64.zip (16777216 bytes)
         {h2} *pp-ocrv6-small-6.0.0.zip
         """
         parsed = sync_mod.parse_sha256sums(text)
-        self.assertEqual(parsed["lukit-ocr-runtime-0.1.0-windows-x86_64.zip"], h1)
+        self.assertEqual(parsed["lukit-runtime-ocr-0.1.0-windows-x86_64.zip"], h1)
         self.assertEqual(parsed["pp-ocrv6-small-6.0.0.zip"], h2)
 
     def test_sync_multiple_runtime_sources_from_registry(self) -> None:
@@ -40,13 +40,13 @@ class SyncRuntimesTest(unittest.TestCase):
             "schemaVersion": 1,
             "sources": [
                 {
-                    "repo": "taolito/lukit-ocr-runtime",
+                    "repo": "taolito/lukit-runtime-ocr",
                     "runtime": {
-                        "id": "lukit-ocr-runtime",
+                        "id": "lukit-runtime-ocr",
                         "category": "ocr-runtime",
                         "name": "Lukit OCR 运行时",
                         "tagPattern": r"^v([0-9]+\.[0-9]+\.[0-9]+)$",
-                        "assetTemplate": "lukit-ocr-runtime-{version}-windows-x86_64.zip",
+                        "assetTemplate": "lukit-runtime-ocr-{version}-windows-x86_64.zip",
                         "platforms": ["windows"],
                         "arches": ["x86_64"],
                         "entryBinary": "lukit-ocr-sidecar.exe",
@@ -75,16 +75,16 @@ class SyncRuntimesTest(unittest.TestCase):
         }
 
         releases_by_repo = {
-            "taolito/lukit-ocr-runtime": [
+            "taolito/lukit-runtime-ocr": [
                 {
                     "tag_name": "v0.2.0",
                     "draft": False,
                     "prerelease": False,
                     "assets": [
                         {
-                            "name": "lukit-ocr-runtime-0.2.0-windows-x86_64.zip",
+                            "name": "lukit-runtime-ocr-0.2.0-windows-x86_64.zip",
                             "size": 16000000,
-                            "browser_download_url": "https://github.com/taolito/lukit-ocr-runtime/releases/download/v0.2.0/lukit-ocr-runtime-0.2.0-windows-x86_64.zip",
+                            "browser_download_url": "https://github.com/taolito/lukit-runtime-ocr/releases/download/v0.2.0/lukit-runtime-ocr-0.2.0-windows-x86_64.zip",
                         },
                         {
                             "name": "SHA256SUMS.txt",
@@ -101,7 +101,7 @@ class SyncRuntimesTest(unittest.TestCase):
                         {
                             "name": "pp-ocrv6-small-6.0.0.zip",
                             "size": 31000000,
-                            "browser_download_url": "https://github.com/taolito/lukit-ocr-runtime/releases/download/models-v6.0.0/pp-ocrv6-small-6.0.0.zip",
+                            "browser_download_url": "https://github.com/taolito/lukit-runtime-ocr/releases/download/models-v6.0.0/pp-ocrv6-small-6.0.0.zip",
                         },
                         {
                             "name": "models-manifest.json",
@@ -133,7 +133,7 @@ class SyncRuntimesTest(unittest.TestCase):
         }
 
         url_map = {
-            "https://example.invalid/ocr-sums": f"{ocr_rt_hash}  lukit-ocr-runtime-0.2.0-windows-x86_64.zip (16000000 bytes)\n",
+            "https://example.invalid/ocr-sums": f"{ocr_rt_hash}  lukit-runtime-ocr-0.2.0-windows-x86_64.zip (16000000 bytes)\n",
             "https://example.invalid/tts-sums": f"{tts_rt_hash}  lukit-tts-runtime-0.1.0-windows-x86_64.zip (12000000 bytes)\n",
             "https://example.invalid/ocr-manifest": json.dumps(
                 {
@@ -170,7 +170,7 @@ class SyncRuntimesTest(unittest.TestCase):
         self.assertEqual(
             [(p["category"], p["id"]) for p in synced],
             [
-                ("ocr-runtime", "lukit-ocr-runtime"),
+                ("ocr-runtime", "lukit-runtime-ocr"),
                 ("ocr-model", "pp-ocrv6-small"),
                 ("tts-runtime", "lukit-tts-runtime"),
             ],
