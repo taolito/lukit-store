@@ -438,13 +438,28 @@ def match_release_assets(assets: list[dict[str, Any]], pattern: str) -> list[dic
     return matched
 
 
+def filter_releases_by_tag_prefix(
+    releases: list[dict[str, Any]],
+    tag_prefix: str | None = None,
+) -> list[dict[str, Any]]:
+    if not tag_prefix:
+        return releases
+    return [
+        rel
+        for rel in releases
+        if isinstance(rel, dict) and str(rel.get("tag_name") or "").startswith(tag_prefix)
+    ]
+
+
 def aggregate_releases(
     releases: list[dict[str, Any]],
     asset_pattern: str = "*.zip",
     include_prerelease: bool = False,
+    tag_prefix: str | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any], int, int]:
     """从全部 Releases 中筛选最新版本插件包，并统计全历史版本总下载量。"""
-    published = [r for r in releases if isinstance(r, dict) and not r.get("draft")]
+    scoped = filter_releases_by_tag_prefix(releases, tag_prefix)
+    published = [r for r in scoped if isinstance(r, dict) and not r.get("draft")]
     total_downloads = 0
     latest_release: dict[str, Any] | None = None
     latest_asset: dict[str, Any] | None = None
@@ -492,14 +507,20 @@ def resolve_earliest_release_time(
     releases: list[dict[str, Any]],
     *,
     include_prerelease: bool = False,
+    tag_prefix: str | None = None,
+    asset_pattern: str | None = None,
 ) -> str | None:
     """从历史 Release 中提取最早的有效发布时间（用于首次自动确定 listedAt）。"""
     candidates: list[tuple[datetime, str]] = []
-    for rel in releases:
+    for rel in filter_releases_by_tag_prefix(releases, tag_prefix):
         if not isinstance(rel, dict) or rel.get("draft"):
             continue
         if rel.get("prerelease") and not include_prerelease:
             continue
+        if asset_pattern and asset_pattern != "*.zip":
+            assets = rel.get("assets") if isinstance(rel.get("assets"), list) else []
+            if not match_release_assets(assets, asset_pattern):
+                continue
         raw_ts = rel.get("published_at") or rel.get("created_at")
         if not isinstance(raw_ts, str) or not raw_ts.strip():
             continue
@@ -628,7 +649,8 @@ def validate_registry(registry: Any) -> list[dict[str, Any]]:
         raise SyncError("registry.json 缺少 plugins 数组")
 
     seen_ids: set[str] = set()
-    seen_repos: set[str] = set()
+    seen_repo_targets: set[tuple[str, str, str, str]] = set()
+    seen_repo_paths: set[tuple[str, str]] = set()
     validated: list[dict[str, Any]] = []
 
     for idx, item in enumerate(plugins):
@@ -645,10 +667,40 @@ def validate_registry(registry: Any) -> list[dict[str, Any]]:
             raise SyncError(f"registry.json 中存在重复的插件 ID: {plugin_id}")
         seen_ids.add(plugin_id)
 
+        raw_path = item.get("path")
+        norm_path = ""
+        if raw_path is not None:
+            if not isinstance(raw_path, str) or not raw_path.strip():
+                raise SyncError(f"插件 {plugin_id} 的 path 必须为非空字符串")
+            norm_path = normalize_relative_asset_path(raw_path).rstrip("/")
+
+        raw_tag_prefix = item.get("tagPrefix")
+        tag_prefix = ""
+        if raw_tag_prefix is not None:
+            if not isinstance(raw_tag_prefix, str) or not raw_tag_prefix.strip():
+                raise SyncError(f"插件 {plugin_id} 的 tagPrefix 必须为非空字符串")
+            tag_prefix = raw_tag_prefix.strip()
+
+        asset_pattern = str(item.get("assetPattern") or "*.zip").strip() or "*.zip"
+
+        legacy_dl = item.get("legacyDownloads")
+        if legacy_dl is not None and (
+            isinstance(legacy_dl, bool) or not isinstance(legacy_dl, int) or legacy_dl < 0
+        ):
+            raise SyncError(f"插件 {plugin_id} 的 legacyDownloads 必须为非负整数")
+
         repo_lower = repo.lower()
-        if repo_lower in seen_repos:
-            raise SyncError(f"registry.json 中存在重复的仓库: {repo}")
-        seen_repos.add(repo_lower)
+        target_key = (repo_lower, norm_path, tag_prefix, asset_pattern)
+        if target_key in seen_repo_targets:
+            raise SyncError(
+                f"registry.json 中存在冲突的仓库目标: {repo} (path={norm_path!r}, tagPrefix={tag_prefix!r}, assetPattern={asset_pattern!r})"
+            )
+        seen_repo_targets.add(target_key)
+        if norm_path:
+            path_key = (repo_lower, norm_path)
+            if path_key in seen_repo_paths:
+                raise SyncError(f"registry.json 中同一仓库路径重复: {repo}/{norm_path}")
+            seen_repo_paths.add(path_key)
 
         category = item.get("category")
         if category is not None and category not in ALLOWED_CATEGORIES:
@@ -905,6 +957,7 @@ def sync_single_plugin(
     force_download: bool = False,
     *,
     existing_entry: dict[str, Any] | None = None,
+    repo_cache: dict[str, tuple[dict[str, Any], list[dict[str, Any]]]] | None = None,
     icons_dir: Path = DEFAULT_ICONS_DIR,
     media_dir: Path = DEFAULT_MEDIA_DIR,
     store_repo: str = DEFAULT_STORE_REPO,
@@ -918,23 +971,44 @@ def sync_single_plugin(
     """
     plugin_id: str = reg_item["id"]
     repo: str = reg_item["repo"]
+    repo_subpath = (
+        normalize_relative_asset_path(reg_item["path"]).rstrip("/")
+        if isinstance(reg_item.get("path"), str) and reg_item["path"].strip()
+        else ""
+    )
+    tag_prefix: str | None = (
+        reg_item["tagPrefix"].strip()
+        if isinstance(reg_item.get("tagPrefix"), str) and reg_item["tagPrefix"].strip()
+        else None
+    )
+    legacy_downloads: int = int(reg_item.get("legacyDownloads") or 0)
     asset_pattern: str = str(reg_item.get("assetPattern") or "*.zip")
     include_prerelease: bool = bool(reg_item.get("includePrerelease", False))
 
-    repo_info = client.fetch_repo(repo)
-    releases = client.fetch_all_releases(repo)
-    latest_release, latest_asset, total_downloads, latest_downloads = aggregate_releases(
+    cache_key = repo.lower()
+    if repo_cache is not None and cache_key in repo_cache:
+        repo_info, releases = repo_cache[cache_key]
+    else:
+        repo_info = client.fetch_repo(repo)
+        releases = client.fetch_all_releases(repo)
+        if repo_cache is not None:
+            repo_cache[cache_key] = (repo_info, releases)
+
+    latest_release, latest_asset, repo_downloads, latest_downloads = aggregate_releases(
         releases,
         asset_pattern=asset_pattern,
         include_prerelease=include_prerelease,
+        tag_prefix=tag_prefix,
     )
+    total_downloads = repo_downloads + legacy_downloads
 
     download_url = str(latest_asset.get("browser_download_url") or "")
     if not download_url.startswith("https://"):
         raise SyncError(f"插件 {plugin_id} 的资产下载地址无效: {download_url!r}")
 
     release_tag = str(latest_release.get("tag_name") or "").strip()
-    media_ref = release_tag or str(repo_info.get("default_branch") or "main")
+    default_branch = str(repo_info.get("default_branch") or "main")
+    media_ref = release_tag or default_branch
 
     downloaded = False
     if can_reuse_cached_state(state_entry, latest_asset, force_download):
@@ -951,12 +1025,23 @@ def sync_single_plugin(
     author = str(reg_item.get("author") or pkg_meta.get("author") or default_author).strip()
     description = pkg_meta.get("description") or str(repo_info.get("description") or "").strip()
 
+    def prefix_repo_rel(raw_ref: str | None) -> str | None:
+        if not raw_ref or not repo_subpath:
+            return raw_ref
+        lower = raw_ref.strip().lower()
+        if lower.startswith("https://") or "://" in raw_ref:
+            return raw_ref
+        return f"{repo_subpath}/{normalize_relative_asset_path(raw_ref)}"
+
+    reg_icon_url = reg_item.get("iconUrl")
+    pkg_icon_ref = prefix_repo_rel(pkg_meta.get("iconUrl"))
+
     icon_url, fallback_icon_file = resolve_plugin_icon_url(
         plugin_id=plugin_id,
         repo=repo,
         media_ref=media_ref,
-        reg_icon_url=reg_item.get("iconUrl"),
-        pkg_icon_ref=pkg_meta.get("iconUrl"),
+        reg_icon_url=prefix_repo_rel(reg_icon_url) if reg_icon_url else None,
+        pkg_icon_ref=pkg_icon_ref,
         zip_icon_asset=pkg_meta.get("zipIconAsset"),
         client=client,
         icons_dir=icons_dir,
@@ -971,7 +1056,8 @@ def sync_single_plugin(
         if isinstance(reg_item.get("screenshots"), list)
         else pkg_meta.get("screenshots") or []
     )
-    source_screenshots = resolve_screenshots_list(raw_screenshots, repo, media_ref)
+    scoped_screenshots = [prefix_repo_rel(s) or s for s in raw_screenshots if isinstance(s, str)]
+    source_screenshots = resolve_screenshots_list(scoped_screenshots, repo, media_ref)
 
     prev_media_cache = (
         state_entry.get("mediaCache")
@@ -1014,10 +1100,20 @@ def sync_single_plugin(
         (str(reg_listed_at).strip() if isinstance(reg_listed_at, str) and reg_listed_at.strip() else None)
         or (str(state_listed_at).strip() if isinstance(state_listed_at, str) and state_listed_at.strip() else None)
         or (str(existing_listed_at).strip() if isinstance(existing_listed_at, str) and existing_listed_at.strip() else None)
-        or resolve_earliest_release_time(releases, include_prerelease=include_prerelease)
+        or resolve_earliest_release_time(
+            releases,
+            include_prerelease=include_prerelease,
+            tag_prefix=tag_prefix,
+            asset_pattern=asset_pattern,
+        )
         or published_at
     )
-    homepage = str(reg_item.get("homepage") or repo_info.get("homepage") or repo_html_url)
+    default_homepage = (
+        f"{repo_html_url}/tree/{default_branch}/{repo_subpath}"
+        if repo_subpath
+        else repo_html_url
+    )
+    homepage = str(reg_item.get("homepage") or repo_info.get("homepage") or default_homepage)
     release_url = str(latest_release.get("html_url") or repo_html_url)
 
     # 列表页轻量条目（不含重型 Markdown/截图数组与内部缓存字段）
@@ -1272,6 +1368,7 @@ def main() -> int:
     downloaded_ids: list[str] = []
     active_fallback_icons: set[str] = set()
     active_media_by_id: dict[str, set[str]] = {}
+    repo_cache: dict[str, tuple[dict[str, Any], list[dict[str, Any]]]] = {}
     has_failure = False
     optimize_media = not args.no_optimize_media
 
@@ -1292,6 +1389,7 @@ def main() -> int:
                 state_entry=state_entry,
                 force_download=args.force_download or args.validate_only,
                 existing_entry=old_store_by_id.get(plugin_id),
+                repo_cache=repo_cache,
                 icons_dir=args.icons_dir,
                 media_dir=args.media_dir,
                 store_repo=args.store_repo,

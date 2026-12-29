@@ -41,7 +41,23 @@
           "repo": {
             "type": "string",
             "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$",
-            "description": "插件所在的 GitHub 仓库（owner/repo）"
+            "description": "插件所在的 GitHub 仓库（owner/repo），支持多插件共享同一仓库"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "可选（单仓多插件）：插件在仓库内的相对子目录路径，如 plugins/calculator"
+          },
+          "tagPrefix": {
+            "type": "string",
+            "minLength": 1,
+            "description": "可选（单仓多插件）：仅匹配指定前缀的 GitHub Release tag，如 calculator-v"
+          },
+          "legacyDownloads": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "可选：迁仓前旧独立仓库冻结的历史累计下载量，会叠加到当前仓库总下载量中"
           },
           "category": {
             "type": "string",

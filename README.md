@@ -68,6 +68,20 @@ lukit-store/
 }
 ```
 
+亦支持**单仓多插件模式**（多条记录共享同一个 `repo`，通过 `path`、`tagPrefix` 与 `assetPattern` 隔离版本、媒体与 `listedAt`，并可选用 `legacyDownloads` 叠加迁仓前历史下载量）：
+
+```json
+{
+  "id": "calculator",
+  "repo": "taolito/lukit-plugins",
+  "path": "plugins/calculator",
+  "tagPrefix": "calculator-v",
+  "assetPattern": "calculator-v*.zip",
+  "category": "productivity",
+  "legacyDownloads": 10
+}
+```
+
 ### 精选推荐与上架时间配置
 
 - **精选推荐（`featured`）**：在 `registry.json` 顶层维护 `"featured": ["clipboard", "translate", ...]`，客户端顶部「精选推荐」横幅将严格按此顺序展示（亦兼容在单条插件记录中设置 `"featured": true`）。

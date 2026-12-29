@@ -401,6 +401,183 @@ class SyncStoreTests(unittest.TestCase):
             "2026-12-20T08:00:00Z",
         )
 
+    def test_monorepo_shared_repo_path_tag_prefix_and_cache(self) -> None:
+        reg = {
+            "name": "Monorepo Test",
+            "plugins": [
+                {
+                    "id": "calc",
+                    "repo": "taolito/lukit-plugins",
+                    "path": "plugins/calc",
+                    "tagPrefix": "calc-v",
+                    "assetPattern": "calc-v*.zip",
+                    "legacyDownloads": 10,
+                },
+                {
+                    "id": "codec",
+                    "repo": "taolito/lukit-plugins",
+                    "path": "plugins/codec",
+                    "tagPrefix": "codec-v",
+                    "assetPattern": "codec-v*.zip",
+                },
+            ],
+        }
+        sync_store.validate_registry(reg)
+
+        dup_path = {
+            "name": "Dup Path",
+            "plugins": [
+                {"id": "a", "repo": "taolito/mono", "path": "plugins/a", "tagPrefix": "a-v"},
+                {"id": "b", "repo": "taolito/mono", "path": "plugins/a", "tagPrefix": "b-v"},
+            ],
+        }
+        with self.assertRaises(sync_store.SyncError):
+            sync_store.validate_registry(dup_path)
+
+        dup_target = {
+            "name": "Dup Target",
+            "plugins": [
+                {"id": "a", "repo": "taolito/mono"},
+                {"id": "b", "repo": "taolito/mono"},
+            ],
+        }
+        with self.assertRaises(sync_store.SyncError):
+            sync_store.validate_registry(dup_target)
+
+        calc_zip = make_zip(
+            {
+                "manifest.json": json.dumps(
+                    {
+                        "id": "calc",
+                        "name": "计算器",
+                        "version": "1.0.0",
+                        "icon": "icon.svg",
+                        "screenshots": ["screenshots/p1.png"],
+                    }
+                ),
+                "icon.svg": "<svg/>",
+            }
+        )
+        codec_zip = make_zip(
+            {
+                "manifest.json": json.dumps(
+                    {
+                        "id": "codec",
+                        "name": "编解码",
+                        "version": "2.0.0",
+                        "icon": "icon.svg",
+                    }
+                ),
+                "icon.svg": "<svg/>",
+            }
+        )
+
+        class CountingClient(FakeGitHubClient):
+            def __init__(self, *args, **kwargs):
+                super().__init__(*args, **kwargs)
+                self.repo_calls = 0
+                self.release_calls = 0
+
+            def fetch_repo(self, repo: str) -> dict:
+                self.repo_calls += 1
+                return super().fetch_repo(repo)
+
+            def fetch_all_releases(self, repo: str) -> list[dict]:
+                self.release_calls += 1
+                return super().fetch_all_releases(repo)
+
+        releases = [
+            {
+                "tag_name": "calc-v1.0.0",
+                "draft": False,
+                "prerelease": False,
+                "published_at": "2026-12-22T00:00:00Z",
+                "html_url": "https://github.com/taolito/lukit-plugins/releases/tag/calc-v1.0.0",
+                "assets": [
+                    {
+                        "id": 1,
+                        "name": "calc-v1.0.0.zip",
+                        "updated_at": "2026-12-22T00:00:00Z",
+                        "download_count": 5,
+                        "browser_download_url": "https://example.com/calc-v1.0.0.zip",
+                    }
+                ],
+            },
+            {
+                "tag_name": "codec-v2.0.0",
+                "draft": False,
+                "prerelease": False,
+                "published_at": "2026-12-28T00:00:00Z",
+                "html_url": "https://github.com/taolito/lukit-plugins/releases/tag/codec-v2.0.0",
+                "assets": [
+                    {
+                        "id": 2,
+                        "name": "codec-v2.0.0.zip",
+                        "updated_at": "2026-12-28T00:00:00Z",
+                        "download_count": 7,
+                        "browser_download_url": "https://example.com/codec-v2.0.0.zip",
+                    }
+                ],
+            },
+        ]
+        client = CountingClient(
+            repo_info={
+                "html_url": "https://github.com/taolito/lukit-plugins",
+                "default_branch": "main",
+                "owner": {"login": "taolito"},
+                "stargazers_count": 42,
+            },
+            releases=releases,
+            binary_map={
+                "https://example.com/calc-v1.0.0.zip": calc_zip,
+                "https://example.com/codec-v2.0.0.zip": codec_zip,
+            },
+            reachable_urls={
+                "https://raw.githubusercontent.com/taolito/lukit-plugins/calc-v1.0.0/plugins/calc/icon.svg",
+                "https://raw.githubusercontent.com/taolito/lukit-plugins/codec-v2.0.0/plugins/codec/icon.svg",
+            },
+        )
+        repo_cache: dict = {}
+        with tempfile.TemporaryDirectory() as tmp:
+            icons_dir = Path(tmp) / "icons"
+            media_dir = Path(tmp) / "media"
+            calc_entry, calc_detail, _, _, _, _ = sync_store.sync_single_plugin(
+                reg["plugins"][0],
+                client=client,
+                state_entry=None,
+                repo_cache=repo_cache,
+                icons_dir=icons_dir,
+                media_dir=media_dir,
+                optimize_media=False,
+            )
+            codec_entry, _, _, _, _, _ = sync_store.sync_single_plugin(
+                reg["plugins"][1],
+                client=client,
+                state_entry=None,
+                repo_cache=repo_cache,
+                icons_dir=icons_dir,
+                media_dir=media_dir,
+                optimize_media=False,
+            )
+
+        self.assertEqual(client.repo_calls, 1)
+        self.assertEqual(client.release_calls, 1)
+        self.assertEqual(calc_entry["downloads"], 15)
+        self.assertEqual(calc_entry["listedAt"], "2026-12-22T00:00:00Z")
+        self.assertEqual(codec_entry["listedAt"], "2026-12-28T00:00:00Z")
+        self.assertEqual(
+            calc_entry["iconUrl"],
+            "https://raw.githubusercontent.com/taolito/lukit-plugins/calc-v1.0.0/plugins/calc/icon.svg",
+        )
+        self.assertEqual(
+            calc_detail["screenshots"],
+            ["https://raw.githubusercontent.com/taolito/lukit-plugins/calc-v1.0.0/plugins/calc/screenshots/p1.png"],
+        )
+        self.assertEqual(
+            codec_entry["homepage"],
+            "https://github.com/taolito/lukit-plugins/tree/main/plugins/codec",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
