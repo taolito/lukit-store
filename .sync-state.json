@@ -80,14 +80,14 @@
       }
     },
     "clipboard": {
-      "assetId": 965690856,
-      "assetUpdatedAt": "2026-12-29T14:53:44Z",
-      "downloadUrl": "https://github.com/taolito/lukit-plugins/releases/download/clipboard-v0.3.1/clipboard-v0.3.1.zip",
-      "releaseTag": "clipboard-v0.3.1",
+      "assetId": 966742270,
+      "assetUpdatedAt": "2026-12-29T18:24:04Z",
+      "downloadUrl": "https://github.com/taolito/lukit-plugins/releases/download/clipboard-v0.3.2/clipboard-v0.3.2.zip",
+      "releaseTag": "clipboard-v0.3.2",
       "listedAt": "2026-12-19T15:00:10Z",
       "pkgMeta": {
         "name": "剪切板",
-        "version": "0.3.1",
+        "version": "0.3.2",
         "description": "融合多彩实体便签质感与 Fluent 2 柔雾美学的剪切板历史插件，支持主搜索栏直连检索、四边独立抽屉与钉住保窗直接粘贴。",
         "author": "taolito",
         "permissions": [
@@ -109,7 +109,7 @@
           "cb"
         ],
         "regexCmds": [],
-        "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugins/clipboard-v0.3.1/plugins/clipboard/icon.svg",
+        "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugins/clipboard-v0.3.2/plugins/clipboard/icon.svg",
         "screenshots": [
           "screenshots/preview-main.webp",
           "screenshots/preview-edge.webp",
@@ -124,33 +124,33 @@
           "高性能渐进渲染：支持分批渲染与视口懒加载缩略图，百条历史流畅不卡顿"
         ],
         "detailDescription": "## 插件简介\n\n**剪切板（`clipboard`）** 是一款专为 Lukit 打造的零依赖、纯离线多彩便签剪切板插件。它将日常高频使用的剪贴板历史整理为一张张触感温和的实体便签纸，兼顾键盘极速检索与多条目连续粘贴效率。\n\n## 核心特性\n\n- **多彩实体便签墙**：内置柠黄、樱粉、薄荷、晴蓝、薰衣草、暖杏 6 种纸色，自动识别 **文本、代码、链接、HEX/RGB 色值、图片缩略图与文件路径**，悬浮即可换色、置顶或删除。\n- **主界面 + 四边独立抽屉**：默认在 Lukit 主搜索栏下方展开，输入关键词实时联动筛选；也可一键或通过全局快捷键从屏幕 **上 / 右 / 下 / 左** 任意边缘滑出独立便签抽屉（左右纵向排布，上下横向排布）。\n- **钉住保窗直接粘贴**：开启「复制时同时输入」并钉住窗口后，点击便签会直接粘贴到当前光标所在输入框且不收起窗口；当前会话内已点击的卡片顺序保持稳定，外部新复制依然实时置顶，退出重进后自动恢复系统真实顺序。\n- **精细化交互设置**：内嵌 WinUI 3 设置面板并自动经 `sync.read/write` 同步，支持配置复制后自动关闭、复制时同时输入、独立界面呼出方向与全局快捷键、清空时是否保留置顶便签及按类型自动配纸色。\n\n## 常用操作\n\n- 在 Lukit 搜索框输入 `剪切板`、`剪贴板`、`便签` 或 `cb` 快速进入\n- 使用方向键 `↑↓←→` 选卡、`Enter` 或 `Ctrl+1~9` 极速粘贴、`Esc` 返回或退出",
-        "sha256": "cfea9826259f82bc5deeecda53530aa1f5acc106cf4185cd0dd5ffe939d36670",
+        "sha256": "2e0ccd24251668e1d8172f3a30fc6f28f8ec3cef61609df0d69a5e238a6b6705",
         "size": "32 KB"
       },
       "mediaCache": {
-        "https://raw.githubusercontent.com/taolito/lukit-plugins/clipboard-v0.3.1/plugins/clipboard/screenshots/preview-main.webp": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugins/clipboard-v0.3.2/plugins/clipboard/screenshots/preview-main.webp": {
           "full": "shot-1.webp",
           "thumb": "shot-1-thumb.webp"
         },
-        "https://raw.githubusercontent.com/taolito/lukit-plugins/clipboard-v0.3.1/plugins/clipboard/screenshots/preview-edge.webp": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugins/clipboard-v0.3.2/plugins/clipboard/screenshots/preview-edge.webp": {
           "full": "shot-2.webp",
           "thumb": "shot-2-thumb.webp"
         },
-        "https://raw.githubusercontent.com/taolito/lukit-plugins/clipboard-v0.3.1/plugins/clipboard/screenshots/preview-settings.webp": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugins/clipboard-v0.3.2/plugins/clipboard/screenshots/preview-settings.webp": {
           "full": "shot-3.webp",
           "thumb": "shot-3-thumb.webp"
         }
       }
     },
     "codec": {
-      "assetId": 965690673,
-      "assetUpdatedAt": "2026-12-29T14:53:42Z",
-      "downloadUrl": "https://github.com/taolito/lukit-plugins/releases/download/codec-v0.2.3/codec-v0.2.3.zip",
-      "releaseTag": "codec-v0.2.3",
+      "assetId": 966742709,
+      "assetUpdatedAt": "2026-12-29T18:24:10Z",
+      "downloadUrl": "https://github.com/taolito/lukit-plugins/releases/download/codec-v0.2.4/codec-v0.2.4.zip",
+      "releaseTag": "codec-v0.2.4",
       "listedAt": "2026-12-28T06:36:12Z",
       "pkgMeta": {
         "name": "编解码助手",
-        "version": "0.2.3",
+        "version": "0.2.4",
         "description": "互联网主流编解码、JWT 验签/签发、原生哈希摘要、流式压缩与链式管道工具",
         "author": "taolito",
         "permissions": [
@@ -197,7 +197,7 @@
           "(\\\\u[0-9a-fA-F]{4}){2,}",
           "^data:[a-z0-9.+-]+/[a-z0-9.+-]+;base64,"
         ],
-        "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugins/codec-v0.2.3/plugins/codec/icon.svg",
+        "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugins/codec-v0.2.4/plugins/codec/icon.svg",
         "screenshots": [
           "screenshots/preview-main-dark.webp",
           "screenshots/preview-jwt-hash.webp",
@@ -211,33 +211,33 @@
           "零外部 CDN 依赖、100% 离线运行，支持置顶常用编解码器"
         ],
         "detailDescription": "遵循 Lukit Fluent 2（WinUI 3 柔雾 Mica）视觉规范的一站式离线编解码工作台。深度接入 @taolito/lukit-plugin-sdk v0.2.43 宿主原生 Rust 密码学与压缩原语（lukit.crypto.hash / hmac 与 lukit.codec.compress / decompress），覆盖 Base64/32/58/85、URL（含 Query 参数拆解）、HTML 实体、Unicode/UTF、字符串转义、Punycode 中文域名、Quoted-Printable、Hex/Binary、BigInt 任意精度进制转换、JWT 解析与原生 HS256 验签重签、Data URI 文件互转、Gzip/Deflate（支持 0–9 压缩级别与 Zip Bomb 防护）、MD5/SHA/HMAC/CRC32/Adler-32（支持 Hex/Base64/Base64URL 输出）、凯撒/ROT/Atbash、摩斯电码（带音频试听）以及多步链式管道。",
-        "sha256": "fd0fd556f6e5088babb6790a3812b3c79cc9f4f0f0b87bc345105a9d4bb4a5c8",
+        "sha256": "7f7325bd5eebbf109a23260508ee747781cbf3f8e6567aedaa5ee6ec6d6fa9c2",
         "size": "33 KB"
       },
       "mediaCache": {
-        "https://raw.githubusercontent.com/taolito/lukit-plugins/codec-v0.2.3/plugins/codec/screenshots/preview-main-dark.webp": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugins/codec-v0.2.4/plugins/codec/screenshots/preview-main-dark.webp": {
           "full": "shot-1.webp",
           "thumb": "shot-1-thumb.webp"
         },
-        "https://raw.githubusercontent.com/taolito/lukit-plugins/codec-v0.2.3/plugins/codec/screenshots/preview-jwt-hash.webp": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugins/codec-v0.2.4/plugins/codec/screenshots/preview-jwt-hash.webp": {
           "full": "shot-2.webp",
           "thumb": "shot-2-thumb.webp"
         },
-        "https://raw.githubusercontent.com/taolito/lukit-plugins/codec-v0.2.3/plugins/codec/screenshots/preview-light-pipeline.webp": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugins/codec-v0.2.4/plugins/codec/screenshots/preview-light-pipeline.webp": {
           "full": "shot-3.webp",
           "thumb": "shot-3-thumb.webp"
         }
       }
     },
     "json-editor": {
-      "assetId": 965691465,
-      "assetUpdatedAt": "2026-12-29T14:53:51Z",
-      "downloadUrl": "https://github.com/taolito/lukit-plugins/releases/download/json-editor-v0.3.1/json-editor-v0.3.1.zip",
-      "releaseTag": "json-editor-v0.3.1",
+      "assetId": 966741994,
+      "assetUpdatedAt": "2026-12-29T18:24:01Z",
+      "downloadUrl": "https://github.com/taolito/lukit-plugins/releases/download/json-editor-v0.3.2/json-editor-v0.3.2.zip",
+      "releaseTag": "json-editor-v0.3.2",
       "listedAt": "2026-12-20T15:52:35Z",
       "pkgMeta": {
         "name": "Json编辑器",
-        "version": "0.3.1",
+        "version": "0.3.2",
         "description": "Fluent 2 柔雾风格的 JSON / JSON5 编辑器与序列化工具，支持 Java toString 转 JSON、源码折叠、压缩复制、转义复制、去转义、移除注释、路径提取与树形浏览。",
         "author": "taolito",
         "permissions": [
@@ -276,7 +276,7 @@
           "^\\s*\\[\\s*[A-Za-z_$][\\w$.]*(?:@[0-9a-fA-F]+)?\\s*[\\(\\{][\\s\\S]*=[\\s\\S]*[\\)\\}][\\s\\S]*\\]\\s*$",
           "^\\s*\\[\\s*\\{\\s*[^\\{\\}\\[\\]:,\\\"'=\\s][^\\{\\}\\[\\]:,=]*=[\\s\\S]*\\}\\s*(?:,[\\s\\S]*)?\\]\\s*$"
         ],
-        "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugins/json-editor-v0.3.1/plugins/json-editor/icon.svg",
+        "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugins/json-editor-v0.3.2/plugins/json-editor/icon.svg",
         "screenshots": [
           "screenshots/preview-main.png",
           "screenshots/preview-tree.png",
@@ -292,19 +292,19 @@
           "内嵌 Fluent 2 插件设置：支持 2 格 / 4 格 / Tab 缩进配置（默认 4 格）、自动换行与行为偏好，经 Lukit 云同步自动跟随宿主深浅主题"
         ],
         "detailDescription": "## 插件简介\n\n**Json编辑器（`json-editor`）** 是一款遵循 Lukit Fluent 2（WinUI 3）视觉规范的零依赖、纯离线 JSON / JSON5 编辑与序列化插件，同时内置 **Java转Json** 独立匹配入口。无论是在接口联调时快速压缩/转义 JSON、阅读带注释的 JSON5 配置，还是把 Java 日志里的 `toString()` 对象一键转成结构化 JSON，都可在柔雾窗口内一步完成。\n\n## 核心特性\n\n- **双搜索入口（Json编辑器 & Java转Json）**：在 Lukit 输入 JSON 自动命中「Json编辑器」并格式化导入；粘贴 Java `toString()`（Lombok `User(...)`、IDEA `User{...}`、Apache Commons `User@hex[...]`、`Map`/`List`）自动命中「Java转Json」，进入同一编辑器并直接输出格式化 JSON。\n- **JSON5 原生兼容与错误定位**：完整支持 `//` 单行注释、`/* */` 块级注释、尾逗号、无引号键名、单引号与十六进制数；语法出错时精准标注行号与列号，支持一键定位光标。\n- **源码视图代码块折叠**：行号槽自动识别多行 `{}` 对象与 `[]` 数组，点击箭头或行内 `… N 行` 胶囊即可自由收起/展开嵌套结构。\n- **一键压缩复制 & 转义复制**：点击「压缩复制」或「转义复制」即时写入系统剪贴板并保留编辑区原 JSON5 注释；粘贴已转义字符串时点击「去转义」即可一键还原格式化。\n- **树形浏览 & 路径表达式提取**：切换「树形」视图可折叠浏览节点并一键复制路径与子树；在 Lukit 顶部搜索框输入 `$.user.name`、`user.roles[0]`、`items[*].title` 等路径表达式可直接提取并复制目标节点。\n- **内嵌 Fluent 2 插件设置**：通过工具栏齿轮图标或插件详情页「插件设置」进入，自由配置格式化缩进（`2 格 / 4 格 / Tab`，默认 `4 格`）、自动换行与格式化自动排序，设置通过 Lukit `sync` API 自动云同步。",
-        "sha256": "3bbe4cb49f2505ca247e5e6dada999d6f4467ebd1f4f6c88e751f295e4d8b0ed",
+        "sha256": "a7fa393f123eb4dc7ba4dec5526e1d29a951ef4a3a4e5ed21ce045f6e1d08709",
         "size": "30 KB"
       },
       "mediaCache": {
-        "https://raw.githubusercontent.com/taolito/lukit-plugins/json-editor-v0.3.1/plugins/json-editor/screenshots/preview-main.png": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugins/json-editor-v0.3.2/plugins/json-editor/screenshots/preview-main.png": {
           "full": "shot-1.webp",
           "thumb": "shot-1-thumb.webp"
         },
-        "https://raw.githubusercontent.com/taolito/lukit-plugins/json-editor-v0.3.1/plugins/json-editor/screenshots/preview-tree.png": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugins/json-editor-v0.3.2/plugins/json-editor/screenshots/preview-tree.png": {
           "full": "shot-2.webp",
           "thumb": "shot-2-thumb.webp"
         },
-        "https://raw.githubusercontent.com/taolito/lukit-plugins/json-editor-v0.3.1/plugins/json-editor/screenshots/preview-settings.png": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugins/json-editor-v0.3.2/plugins/json-editor/screenshots/preview-settings.png": {
           "full": "shot-3.webp",
           "thumb": "shot-3-thumb.webp"
         }
@@ -367,14 +367,14 @@
       "mediaCache": {}
     },
     "qrcode": {
-      "assetId": 965691485,
-      "assetUpdatedAt": "2026-12-29T14:53:51Z",
-      "downloadUrl": "https://github.com/taolito/lukit-plugins/releases/download/qrcode-v0.1.8/qrcode-v0.1.8.zip",
-      "releaseTag": "qrcode-v0.1.8",
+      "assetId": 966742489,
+      "assetUpdatedAt": "2026-12-29T18:24:07Z",
+      "downloadUrl": "https://github.com/taolito/lukit-plugins/releases/download/qrcode-v0.1.9/qrcode-v0.1.9.zip",
+      "releaseTag": "qrcode-v0.1.9",
       "listedAt": "2026-12-24T08:33:31Z",
       "pkgMeta": {
         "name": "二维码",
-        "version": "0.1.8",
+        "version": "0.1.9",
         "description": "二维码与文本双向转换，支持链接与原图文件匹配、点击选图及多屏框选截图解析",
         "author": "taolito",
         "permissions": [
@@ -411,7 +411,7 @@
         "regexCmds": [
           "^(?:https?://[^\\s/$.?#][^\\s]*|www\\.[^\\s/$.?#][^\\s]*)$"
         ],
-        "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugins/qrcode-v0.1.8/plugins/qrcode/icon.svg",
+        "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugins/qrcode-v0.1.9/plugins/qrcode/icon.svg",
         "screenshots": [
           "screenshots/preview-main.png",
           "screenshots/preview-parse.png",
@@ -424,19 +424,19 @@
           "纯离线本地编解码，零网络依赖"
         ],
         "detailDescription": "专为 Lukit 打造的 Fluent 2 二维码解析与生成工具，基于 Lukit SDK v0.2.6，全程离线本地处理，零数据外传。\n\n- **智能匹配**：输入或粘贴正常链接（`http://`、`https://`、`www.`）自动匹配并生成二维码；粘贴剪贴板图片或拖入/复制图片文件直接读取原图分辨率解析。\n- **双向转换**：左侧编辑文字或链接实时重绘二维码（支持 L/M/Q/H 纠错等级、复制图片与保存高清 PNG）；右侧点击二维码区域选图、拖入图片或 `Ctrl+V` 粘贴即可解析回填文本。\n- **多屏截图解析**：支持点击「截图解析」或在启动器输入「截图扫码」进入跨多显示器、高 DPI 像素对齐的全屏框选截图并自动识别二维码。",
-        "sha256": "3ce63a2cf94fb85b0dfcc5fe67ecaa7aeb42a327bd8183898e2e6c6441a4bd2f",
+        "sha256": "65254d025e76f7fc6820280e03ba439185e8eca836319ca1a71bc0e2d2aa9e65",
         "size": "75 KB"
       },
       "mediaCache": {
-        "https://raw.githubusercontent.com/taolito/lukit-plugins/qrcode-v0.1.8/plugins/qrcode/screenshots/preview-main.png": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugins/qrcode-v0.1.9/plugins/qrcode/screenshots/preview-main.png": {
           "full": "shot-1.webp",
           "thumb": "shot-1-thumb.webp"
         },
-        "https://raw.githubusercontent.com/taolito/lukit-plugins/qrcode-v0.1.8/plugins/qrcode/screenshots/preview-parse.png": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugins/qrcode-v0.1.9/plugins/qrcode/screenshots/preview-parse.png": {
           "full": "shot-2.webp",
           "thumb": "shot-2-thumb.webp"
         },
-        "https://raw.githubusercontent.com/taolito/lukit-plugins/qrcode-v0.1.8/plugins/qrcode/screenshots/preview-capture.png": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugins/qrcode-v0.1.9/plugins/qrcode/screenshots/preview-capture.png": {
           "full": "shot-3.webp",
           "thumb": "shot-3-thumb.webp"
         }
@@ -503,14 +503,14 @@
       "mediaCache": {}
     },
     "timestamp-converter": {
-      "assetId": 965691660,
-      "assetUpdatedAt": "2026-12-29T14:53:53Z",
-      "downloadUrl": "https://github.com/taolito/lukit-plugins/releases/download/timestamp-converter-v0.2.2/timestamp-converter-v0.2.2.zip",
-      "releaseTag": "timestamp-converter-v0.2.2",
+      "assetId": 966742523,
+      "assetUpdatedAt": "2026-12-29T18:24:08Z",
+      "downloadUrl": "https://github.com/taolito/lukit-plugins/releases/download/timestamp-converter-v0.2.3/timestamp-converter-v0.2.3.zip",
+      "releaseTag": "timestamp-converter-v0.2.3",
       "listedAt": "2026-12-20T11:23:59Z",
       "pkgMeta": {
         "name": "时间戳转换",
-        "version": "0.2.2",
+        "version": "0.2.3",
         "description": "Windows 11 Fluent Design 风格的高精度时间戳与日期时间双向转换工具，支持秒 / 毫秒 / 纳秒零精度丢失转换与多时区切换",
         "author": "taolito",
         "permissions": [
@@ -529,7 +529,7 @@
           "^\\s*-?\\d{10,19}\\s*$",
           "^\\s*\\d{4}[-/]\\d{1,2}[-/]\\d{1,2}(?:[T\\s]\\d{1,2}:\\d{2}(?::\\d{2}(?:\\.\\d{1,9})?)?(?:Z|z|[+-]\\d{2}:?\\d{2})?)?\\s*$"
         ],
-        "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugins/timestamp-converter-v0.2.2/plugins/timestamp-converter/icon.svg",
+        "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugins/timestamp-converter-v0.2.3/plugins/timestamp-converter/icon.svg",
         "screenshots": [
           "screenshots/preview-light.png",
           "screenshots/preview-dark.png",
@@ -543,33 +543,33 @@
           "支持关键词与正则直接唤起并智能路由，全结果区点击即复制"
         ],
         "detailDescription": "专为 Lukit 打造的 Windows 11 Fluent Design 风格高精度时间戳转换插件，基于 `@taolito/lukit-plugin-sdk` 开发，兼顾极速唤起与零精度丢失体验：\n\n- **BigInt 零精度丢失**：全面采用 `BigInt` 处理秒（`s`）、毫秒（`ms`）与 19 位纳秒（`ns`）双向换算，完整展示 29 位日期时间不截断、不丢位。\n- **全局精度联动与自动对齐**：顶部切换 `秒 / 毫秒 / 纳秒` 时联动全部模块，自动将已输入时间戳与日期时间的低位舍去或补零（毫秒固定保留 `.000`，纳秒固定保留 `.000000000`）。\n- **多时区自由切换与偏好记忆**：默认使用当前系统时区（下拉列表中特别标注「当前系统」），手动切换精度或时区后通过 Lukit SDK 自动持久化记住偏好。\n- **宿主输入智能路由**：在 Lukit 主搜索框输入 10~19 位时间戳或常见日期时间字符串（支持 `Z` 与 `±HH:MM` 偏移）即可直接唤起并自动识别精度填入转换，且不覆盖用户持久化的默认精度。\n- **点击即复制与 Fluent 日历选择器**：全结果区支持鼠标点击或键盘 `Enter` / `Space` 一键复制；日期时间输入支持手动编辑与自绘防裁剪日历时间弹窗。",
-        "sha256": "58023253e7780536d1e14d299b20c137f998c1fcb3b721ce739a94d8498ecc99",
+        "sha256": "e246b4858e5b327511c5fcc26fea014922f3b9c0db93af3a35b00d4c02d7f267",
         "size": "24 KB"
       },
       "mediaCache": {
-        "https://raw.githubusercontent.com/taolito/lukit-plugins/timestamp-converter-v0.2.2/plugins/timestamp-converter/screenshots/preview-light.png": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugins/timestamp-converter-v0.2.3/plugins/timestamp-converter/screenshots/preview-light.png": {
           "full": "shot-1.webp",
           "thumb": "shot-1-thumb.webp"
         },
-        "https://raw.githubusercontent.com/taolito/lukit-plugins/timestamp-converter-v0.2.2/plugins/timestamp-converter/screenshots/preview-dark.png": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugins/timestamp-converter-v0.2.3/plugins/timestamp-converter/screenshots/preview-dark.png": {
           "full": "shot-2.webp",
           "thumb": "shot-2-thumb.webp"
         },
-        "https://raw.githubusercontent.com/taolito/lukit-plugins/timestamp-converter-v0.2.2/plugins/timestamp-converter/screenshots/preview-picker.png": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugins/timestamp-converter-v0.2.3/plugins/timestamp-converter/screenshots/preview-picker.png": {
           "full": "shot-3.webp",
           "thumb": "shot-3-thumb.webp"
         }
       }
     },
     "translate": {
-      "assetId": 965691982,
-      "assetUpdatedAt": "2026-12-29T14:53:57Z",
-      "downloadUrl": "https://github.com/taolito/lukit-plugins/releases/download/translate-v0.2.1/translate-v0.2.1.zip",
-      "releaseTag": "translate-v0.2.1",
+      "assetId": 966742831,
+      "assetUpdatedAt": "2026-12-29T18:24:12Z",
+      "downloadUrl": "https://github.com/taolito/lukit-plugins/releases/download/translate-v0.2.2/translate-v0.2.2.zip",
+      "releaseTag": "translate-v0.2.2",
       "listedAt": "2026-12-21T02:57:56Z",
       "pkgMeta": {
         "name": "翻译",
-        "version": "0.2.1",
+        "version": "0.2.2",
         "description": "极简双向自动翻译插件：在 Lukit 宿主输入框输入即译，内置 13 款国内外免费与付费 API，支持自定义母语/目标语言与密钥加密存储。",
         "author": "taolito",
         "permissions": [
@@ -615,7 +615,7 @@
           "翻译"
         ],
         "regexCmds": [],
-        "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugins/translate-v0.2.1/plugins/translate/icon.svg",
+        "iconUrl": "https://raw.githubusercontent.com/taolito/lukit-plugins/translate-v0.2.2/plugins/translate/icon.svg",
         "screenshots": [
           "screenshots/preview-main-dark.png",
           "screenshots/preview-settings.png",
@@ -630,19 +630,19 @@
           "密钥通过 Lukit 宿主 AES-256-GCM 加密持久化与同步"
         ],
         "detailDescription": "### 极简交互，输入即译\n在 Lukit 顶部宿主搜索框直接输入任意文字，下方即刻自动呈现译文。支持 **母语 ⇄ 目标语言** 智能双向识别：输入母语自动译为目标语言，输入其他任意语言自动译为母语。\n\n### 13 款国内外翻译引擎全覆盖\n- **免密钥开箱即用**：Google 翻译、微软 Bing 翻译（国内直连）、MyMemory\n- **国内大厂 API**：百度翻译开放平台、有道智云、腾讯云机器翻译 TMT（500 万字/月免费）、阿里云机器翻译通用版（100 万字/月免费）、火山翻译（200 万字/月免费）、彩云小译、DeepSeek AI\n- **国外专业与大模型**：DeepL（Free / Pro 自动识别）、微软 Azure 翻译（200 万字/月免费）、OpenAI / 兼容接口（支持通义千问、硅基流动、Kimi、OpenRouter 等）\n\n### 贴心配置与安全托管\n- 支持同时启用单个或多个翻译引擎对比译文，一键复制、一键隐藏粘贴到当前应用、语音朗读\n- 设置页内置每一款付费 API 的 **分步开通与 AK/SK 获取教程** 及官方控制台直达链接，支持一键测试连通性\n- 所有 AK/SK/API Key 均通过 Lukit 宿主 `sync.write` 自动 AES-256-GCM 加密存储",
-        "sha256": "06e5215dd5b798a1f7a802e900be13b386f54c46f145f1e3652eb762bd7ca59d",
+        "sha256": "b39e7738e87eefa7de26f08a491c5f5e49a2c863612faceb23fc9dc19757d859",
         "size": "40 KB"
       },
       "mediaCache": {
-        "https://raw.githubusercontent.com/taolito/lukit-plugins/translate-v0.2.1/plugins/translate/screenshots/preview-main-dark.png": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugins/translate-v0.2.2/plugins/translate/screenshots/preview-main-dark.png": {
           "full": "shot-1.webp",
           "thumb": "shot-1-thumb.webp"
         },
-        "https://raw.githubusercontent.com/taolito/lukit-plugins/translate-v0.2.1/plugins/translate/screenshots/preview-settings.png": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugins/translate-v0.2.2/plugins/translate/screenshots/preview-settings.png": {
           "full": "shot-2.webp",
           "thumb": "shot-2-thumb.webp"
         },
-        "https://raw.githubusercontent.com/taolito/lukit-plugins/translate-v0.2.1/plugins/translate/screenshots/preview-multi-light.png": {
+        "https://raw.githubusercontent.com/taolito/lukit-plugins/translate-v0.2.2/plugins/translate/screenshots/preview-multi-light.png": {
           "full": "shot-3.webp",
           "thumb": "shot-3-thumb.webp"
         }
