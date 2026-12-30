@@ -1093,6 +1093,11 @@ def sync_single_plugin(
     detail_path = f"details/{plugin_id}.json"
     detail_url = build_raw_github_url(store_repo, store_branch, detail_path)
     published_at = latest_release.get("published_at") or latest_release.get("created_at")
+    asset_updated_at = latest_asset.get("updated_at")
+    updated_at = max(
+        [ts for ts in (published_at, asset_updated_at) if isinstance(ts, str) and ts.strip()],
+        default=published_at,
+    )
     reg_listed_at = reg_item.get("listedAt")
     state_listed_at = state_entry.get("listedAt") if isinstance(state_entry, dict) else None
     existing_listed_at = existing_entry.get("listedAt") if isinstance(existing_entry, dict) else None
@@ -1136,6 +1141,7 @@ def sync_single_plugin(
         "releaseUrl": release_url,
         "listedAt": listed_at,
         "publishedAt": published_at,
+        "updatedAt": updated_at,
         "downloads": total_downloads,
         "latestReleaseDownloads": latest_downloads,
         "stars": int(repo_info.get("stargazers_count") or 0),
@@ -1157,6 +1163,7 @@ def sync_single_plugin(
         "releaseUrl": release_url,
         "listedAt": listed_at,
         "publishedAt": published_at,
+        "updatedAt": updated_at,
         "repo": repo,
         "repoUrl": repo_html_url,
         "homepage": homepage,

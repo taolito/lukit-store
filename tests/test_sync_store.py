@@ -229,9 +229,14 @@ class SyncStoreTests(unittest.TestCase):
                 "https://raw.githubusercontent.com/taolito/lukit-store/main/details/clip.json",
             )
             self.assertEqual(list_entry["downloads"], 25)
+            # updatedAt 取 published_at 与 asset.updated_at 中较新的时间
+            self.assertEqual(list_entry["publishedAt"], "2026-12-19T15:00:00Z")
+            self.assertEqual(list_entry["updatedAt"], "2026-12-19T15:01:00Z")
 
-            # 详情文档完整包含重型字段
+            # 详情文档完整包含重型字段及当前版本更新时间
             self.assertEqual(detail_doc["id"], "clip")
+            self.assertEqual(detail_doc["publishedAt"], "2026-12-19T15:00:00Z")
+            self.assertEqual(detail_doc["updatedAt"], "2026-12-19T15:01:00Z")
             self.assertIn("## 功能特性", detail_doc["detailDescription"])
             self.assertEqual(detail_doc["highlights"], ["离线运行", "支持图片"])
 
