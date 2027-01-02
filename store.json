@@ -1,7 +1,7 @@
 {
   "name": "Lukit 官方社区源",
   "schemaVersion": 3,
-  "updatedAt": "2026-12-31T09:00:06Z",
+  "updatedAt": "2027-01-02T08:50:48Z",
   "featured": [
     "clipboard",
     "translate",
@@ -9,7 +9,7 @@
     "timestamp-converter"
   ],
   "pluginCount": 9,
-  "totalDownloads": 219,
+  "totalDownloads": 220,
   "plugins": [
     {
       "id": "calculator",
@@ -402,8 +402,8 @@
       "listedAt": "2026-12-27T07:35:24Z",
       "publishedAt": "2026-12-31T06:20:13Z",
       "updatedAt": "2026-12-31T06:20:13Z",
-      "downloads": 19,
-      "latestReleaseDownloads": 2,
+      "downloads": 20,
+      "latestReleaseDownloads": 3,
       "stars": 0,
       "detailPath": "details/screenshot.json",
       "detailUrl": "https://raw.githubusercontent.com/taolito/lukit-store/main/details/screenshot.json",
